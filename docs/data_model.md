@@ -63,7 +63,6 @@ classDiagram
         +String displayName
         +String? email
         +bool isAnonymous
-        +int bestScore
         +DateTime createdAt
     }
 
@@ -84,8 +83,10 @@ classDiagram
 | `Category` | `lib/features/categories/domain/category.dart` | Open Trivia DB `api_category.php` | `id` is the value sent as `category=` in question requests. |
 | `Question` | `lib/features/quiz/domain/question.dart` | Open Trivia DB `api.php` | Text is decoded (URL3986/HTML) in the DTO, so the domain model holds clean strings. |
 | `QuizRound` | `lib/features/quiz/domain/quiz_round.dart` | Built in memory by the quiz controller | Never stored. It's the state that the Riverpod controller exposes to the UI. |
-| `ScoreEntry` | `lib/features/scoreboard/domain/score_entry.dart` | Firestore `scores` collection | Created once when a round ends. The best local score is also cached in `shared_preferences`. |
+| `ScoreEntry` | `lib/features/scoreboard/domain/score_entry.dart` | Firestore `scores` collection | Created once when a round ends. |
 | `UserProfile` | `lib/features/auth/domain/user_profile.dart` | Firebase Auth + Firestore `users` collection | Anonymous users get a generated `displayName`, for example `Player-4F2A`. |
+
+Best scores are not part of `UserProfile`: they live on the device in `BestScoresStore` (`lib/features/results/data/best_scores_local.dart`, `shared_preferences`).
 
 ## Design notes
 
