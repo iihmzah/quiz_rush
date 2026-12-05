@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quiz_rush/app/providers.dart';
 import 'package:quiz_rush/core/errors/failure.dart';
+import 'package:quiz_rush/core/errors/result.dart';
 import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
+import 'package:quiz_rush/features/auth/domain/user_profile.dart';
 import 'package:quiz_rush/features/auth/presentation/auth_providers.dart';
 
 void main() {
@@ -54,4 +56,27 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(c.read(authStateProvider).value, isNull);
   });
+
+  test('an action that throws ends in AsyncError, not loading', () async {
+    final throwing = ProviderContainer.test(
+      retry: (_, _) => null,
+      overrides: [authRepositoryProvider.overrideWithValue(_ThrowingAuth())],
+    );
+    throwing.listen(authControllerProvider, (_, _) {});
+
+    await throwing.read(authControllerProvider.notifier).signInAnonymously();
+    final state = throwing.read(authControllerProvider);
+    expect(state.isLoading, isFalse);
+    expect(
+      (state.error! as UserFacingException).message,
+      'Sign-in failed. Please try again.',
+    );
+  });
+}
+
+/// Auth whose anonymous sign-in throws instead of returning an Err.
+class _ThrowingAuth extends InMemoryAuthRepository {
+  @override
+  Future<Result<UserProfile>> signInAnonymously() =>
+      throw StateError('plugin crashed');
 }

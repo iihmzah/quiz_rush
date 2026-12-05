@@ -366,6 +366,7 @@ void main() {
 
       controller.quit();
       expect(c.read(quizControllerProvider), isA<QuizIdle>());
+      expect(async.periodicTimerCount, 0);
       async.elapse(const Duration(seconds: 20));
       expect(c.read(quizControllerProvider), isA<QuizIdle>());
 

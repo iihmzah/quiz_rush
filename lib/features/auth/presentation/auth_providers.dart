@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/errors/result.dart';
+import '../data/auth_error_messages.dart';
 import '../domain/user_profile.dart';
 
 /// The signed-in user, or null. Updates on every sign-in / sign-out.
@@ -39,7 +40,13 @@ class AuthController extends AsyncNotifier<void> {
   // Shared loading → data/error handling for every action.
   Future<void> _run(Future<Result<Object?>> Function() action) async {
     state = const AsyncLoading();
-    final result = await action();
+    Result<Object?> result;
+    try {
+      result = await action();
+    } catch (_) {
+      // An exception the repository didn't map must not leave us loading.
+      result = Err(authErrorMessage(''));
+    }
     if (!ref.mounted) return;
     state = switch (result) {
       Ok() => const AsyncData(null),

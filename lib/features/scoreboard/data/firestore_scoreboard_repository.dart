@@ -7,9 +7,6 @@ import '../../../core/errors/result.dart';
 import '../domain/score_entry.dart';
 import 'scoreboard_repository.dart';
 
-const _scoreboardError =
-    "Couldn't reach the scoreboard. Your score is saved on this phone.";
-
 /// Real Firestore scoreboard. Not unit-tested (needs a backend).
 class FirestoreScoreboardRepository implements ScoreboardRepository {
   FirestoreScoreboardRepository(this._firestore);
@@ -25,7 +22,7 @@ class FirestoreScoreboardRepository implements ScoreboardRepository {
       await _firestore.collection('scores').add(data);
       return const Ok(null);
     } on FirebaseException {
-      return const Err(_scoreboardError);
+      return const Err(scoreboardErrorMessage);
     }
   }
 
@@ -53,11 +50,11 @@ class FirestoreScoreboardRepository implements ScoreboardRepository {
             }).toList();
             sink.add(Ok(entries));
           } catch (_) {
-            sink.add(const Err(_scoreboardError));
+            sink.add(const Err(scoreboardErrorMessage));
           }
         },
         handleError: (error, stack, sink) =>
-            sink.add(const Err(_scoreboardError)),
+            sink.add(const Err(scoreboardErrorMessage)),
       ),
     );
   }
