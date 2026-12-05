@@ -1,0 +1,59 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:quiz_rush/app/providers.dart';
+import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
+import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
+
+import '../../../helpers/test_app.dart';
+
+Future<Widget> _signedInApp() async {
+  final repo = InMemoryAuthRepository();
+  await repo.signInAnonymously();
+  return testRoutedApp(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(repo),
+      // Keep the Play test off the network.
+      categoriesProvider.overrideWith((ref) async => []),
+    ],
+  );
+}
+
+void main() {
+  testWidgets('shows greeting and "--" before any round', (tester) async {
+    await tester.pumpWidget(await _signedInApp());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Hi, Player-'), findsOneWidget);
+    expect(find.text('--'), findsOneWidget);
+  });
+
+  testWidgets('sign out returns to Login', (tester) async {
+    await tester.pumpWidget(await _signedInApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Play as guest'), findsOneWidget);
+  });
+
+  testWidgets('Scoreboard button opens the scoreboard screen', (tester) async {
+    await tester.pumpWidget(await _signedInApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Scoreboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Scoreboard'), findsOneWidget);
+  });
+
+  testWidgets('Play button opens categories', (tester) async {
+    await tester.pumpWidget(await _signedInApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose a category'), findsOneWidget);
+  });
+}

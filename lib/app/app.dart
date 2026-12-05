@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'router.dart';
 import 'theme.dart';
 
-/// Root widget of QuizRush.
-///
-/// The home screen and routes are placeholders until Task 9.
+/// Root widget of QuizRush: themes plus named routes starting at the AuthGate.
 class QuizRushApp extends StatelessWidget {
   const QuizRushApp({super.key});
 
@@ -16,9 +15,8 @@ class QuizRushApp extends StatelessWidget {
       theme: lightTheme(),
       darkTheme: darkTheme(),
       themeMode: ThemeMode.system,
-      home: const Scaffold(
-        body: Center(child: Text('QuizRush')),
-      ),
+      initialRoute: Routes.login,
+      onGenerateRoute: onGenerateRoute,
     );
   }
 }
