@@ -60,26 +60,37 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<Result<UserProfile>> registerWithEmail(
-    String email,
-    String password,
-    String displayName,
-  ) => _guard(() async {
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    final user = credential.user;
-    if (user == null) return null;
-    await user.updateDisplayName(displayName);
-    await _firestore.collection('users').doc(user.uid).set({
-      'displayName': displayName,
-      'email': email,
-      'createdAt': Timestamp.now(),
-    });
-    // Reload so the updated displayName is visible on currentUser.
-    await user.reload();
-    return _auth.currentUser;
-  });
+      String email, String password, String displayName) async {
+    final User user;
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+          email: email, password: password);
+      final created = credential.user;
+      if (created == null) return Err(authErrorMessage(''));
+      user = created;
+    } on FirebaseException catch (e) {
+      return Err(authErrorMessage(e.code));
+    }
+
+    // The account exists and the user is signed in now, so the profile steps
+    // are best-effort: a failure here must not be reported as a failed sign-up.
+    try {
+      await user.updateDisplayName(displayName);
+      await _firestore.collection('users').doc(user.uid).set({
+        'displayName': displayName,
+        'email': email,
+        'createdAt': Timestamp.now(),
+      });
+    } on FirebaseException {
+      // Ignored on purpose; see comment above.
+    }
+    return Ok(UserProfile(
+      uid: user.uid,
+      displayName: displayName,
+      email: user.email ?? email,
+      isAnonymous: false,
+    ));
+  }
 
   @override
   Future<void> signOut() => _auth.signOut();
