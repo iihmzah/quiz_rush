@@ -11,6 +11,8 @@ explain non-obvious decisions in 1–2 lines and keep code readable over clever.
 - Backend: Firebase Auth (anonymous + email) and Cloud Firestore for the scoreboard
 - Local storage: `shared_preferences` (settings, best scores offline)
 - Animations: implicit animations + `AnimationController` for the timer; `Hero` between screens
+- UI widgets: `material_ui` — import `package:material_ui/material_ui.dart`, never
+  `package:flutter/material.dart` (deprecated since Flutter 3.47; `flutter analyze` flags it)
 
 ## Open Trivia DB rules (must respect)
 - Questions: `https://opentdb.com/api.php?amount=10&category={id}&difficulty={easy|medium|hard}&type=multiple`
