@@ -19,7 +19,7 @@ final categoriesProvider = FutureProvider<List<Category>>((ref) async {
 /// Difficulty chosen on the categories screen.
 class DifficultyNotifier extends Notifier<Difficulty> {
   @override
-  Difficulty build() => Difficulty.easy;
+  Difficulty build() => Difficulty.medium;
 
   void select(Difficulty difficulty) => state = difficulty;
 }

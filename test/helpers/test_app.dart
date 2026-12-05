@@ -9,8 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Overrides every widget test needs. Async because SharedPreferences loads
 /// asynchronously; call it in the test body (inside runAsync is not needed).
-Future<List<Override>> baseOverrides([List<Override> extra = const []]) async {
-  SharedPreferences.setMockInitialValues({});
+Future<List<Override>> baseOverrides([
+  List<Override> extra = const [],
+  Map<String, Object> prefsValues = const {},
+]) async {
+  SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = await SharedPreferences.getInstance();
   return [
     sharedPreferencesProvider.overrideWithValue(prefs),
@@ -26,10 +29,11 @@ Future<List<Override>> baseOverrides([List<Override> extra = const []]) async {
 Future<Widget> testApp(
   Widget child, {
   List<Override> overrides = const [],
+  Map<String, Object> prefsValues = const {},
 }) async {
   return ProviderScope(
     retry: (_, _) => null, // no automatic retries: errors show immediately
-    overrides: await baseOverrides(overrides),
+    overrides: await baseOverrides(overrides, prefsValues),
     child: MaterialApp(
       theme: lightTheme(),
       darkTheme: darkTheme(),
@@ -40,10 +44,13 @@ Future<Widget> testApp(
 }
 
 /// Full app flow starting at [Routes.login] (the AuthGate), for navigation tests.
-Future<Widget> testRoutedApp({List<Override> overrides = const []}) async {
+Future<Widget> testRoutedApp({
+  List<Override> overrides = const [],
+  Map<String, Object> prefsValues = const {},
+}) async {
   return ProviderScope(
     retry: (_, _) => null,
-    overrides: await baseOverrides(overrides),
+    overrides: await baseOverrides(overrides, prefsValues),
     child: MaterialApp(
       theme: lightTheme(),
       darkTheme: darkTheme(),

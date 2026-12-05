@@ -48,9 +48,9 @@ void main() {
     );
   });
 
-  test('selectedDifficultyProvider starts easy and can be changed', () {
+  test('selectedDifficultyProvider starts medium and can be changed', () {
     final c = _container(() => http.Response('', 500));
-    expect(c.read(selectedDifficultyProvider), Difficulty.easy);
+    expect(c.read(selectedDifficultyProvider), Difficulty.medium);
     c.read(selectedDifficultyProvider.notifier).select(Difficulty.hard);
     expect(c.read(selectedDifficultyProvider), Difficulty.hard);
   });

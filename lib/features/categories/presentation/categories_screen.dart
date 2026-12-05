@@ -51,12 +51,13 @@ class CategoriesScreen extends ConsumerWidget {
                     title: Text(category.name),
                     trailing: const Icon(Icons.chevron_right),
                     enabled: !loading,
-                    onTap: () async {
-                      final navigator = Navigator.of(context);
-                      await ref
+                    // Not awaited: loading takes 5 s+ (rate limit), so the Quiz screen
+                    // shows the loading and error/retry states instead of this list.
+                    onTap: () {
+                      ref
                           .read(quizControllerProvider.notifier)
                           .start(category, difficulty);
-                      navigator.pushNamed(Routes.quiz);
+                      Navigator.pushNamed(context, Routes.quiz);
                     },
                   );
                 },

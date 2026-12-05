@@ -11,6 +11,8 @@ import 'package:quiz_rush/features/categories/domain/category.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_screen.dart';
 import 'package:quiz_rush/features/quiz/domain/difficulty.dart';
+import 'package:quiz_rush/features/quiz/presentation/quiz_controller.dart';
+import 'package:quiz_rush/features/quiz/presentation/quiz_state.dart';
 
 import '../../../helpers/test_app.dart';
 
@@ -73,11 +75,10 @@ void main() {
     expect(container.read(selectedDifficultyProvider), Difficulty.hard);
   });
 
-  testWidgets('tapping a category starts the quiz and opens it', (
+  testWidgets('tapping a category starts the round and opens the quiz', (
     tester,
   ) async {
-    // Token request succeeds, question request says "no results": start()
-    // finishes quickly without real network and without pending timers.
+    final questionUrls = <Uri>[];
     final client = MockClient((request) async {
       if (request.url.path.contains('api_token')) {
         return http.Response(
@@ -85,8 +86,22 @@ void main() {
           200,
         );
       }
+      questionUrls.add(request.url);
       return http.Response(
-        jsonEncode({'response_code': 1, 'results': []}),
+        jsonEncode({
+          'response_code': 0,
+          'results': List.generate(
+            10,
+            (i) => {
+              'type': 'multiple',
+              'difficulty': 'hard',
+              'category': 'Science',
+              'question': 'Question%20$i%3F',
+              'correct_answer': 'A',
+              'incorrect_answers': ['B', 'C', 'D'],
+            },
+          ),
+        }),
         200,
       );
     });
@@ -101,9 +116,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('General Knowledge'));
+    await tester.tap(find.text('Hard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Science: Nature'));
     await tester.pumpAndSettle();
 
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).last),
+    );
+    // Quiz route is open AND start() really ran with the picked values.
     expect(find.widgetWithText(AppBar, 'Quiz'), findsOneWidget);
+    expect(container.read(quizControllerProvider), isA<QuizInProgress>());
+    expect(questionUrls, hasLength(1));
+    expect(questionUrls.single.queryParameters['category'], '17');
+    expect(questionUrls.single.queryParameters['difficulty'], 'hard');
+
+    // Stop the 1 s countdown timer so none is pending at the end.
+    container.read(quizControllerProvider.notifier).quit();
   });
 }

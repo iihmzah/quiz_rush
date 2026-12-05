@@ -6,10 +6,11 @@ import 'package:quiz_rush/features/categories/presentation/categories_providers.
 
 import '../../../helpers/test_app.dart';
 
-Future<Widget> _signedInApp() async {
+Future<Widget> _signedInApp([Map<String, Object> prefs = const {}]) async {
   final repo = InMemoryAuthRepository();
   await repo.signInAnonymously();
   return testRoutedApp(
+    prefsValues: prefs,
     overrides: [
       authRepositoryProvider.overrideWithValue(repo),
       // Keep the Play test off the network.
@@ -25,6 +26,14 @@ void main() {
 
     expect(find.textContaining('Hi, Player-'), findsOneWidget);
     expect(find.text('--'), findsOneWidget);
+  });
+
+  testWidgets('shows the saved overall best score', (tester) async {
+    await tester.pumpWidget(await _signedInApp({'best_overall': 120}));
+    await tester.pumpAndSettle();
+
+    expect(find.text('120'), findsOneWidget);
+    expect(find.text('--'), findsNothing);
   });
 
   testWidgets('sign out returns to Login', (tester) async {
