@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/error_retry_view.dart';
 import '../../quiz/domain/difficulty.dart';
 import '../../quiz/presentation/quiz_controller.dart';
@@ -24,6 +25,11 @@ class CategoriesScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Same Hero tag as the Home logo, so the logo flies here on Play.
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: Center(child: AppLogo(size: 40)),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: SegmentedButton<Difficulty>(

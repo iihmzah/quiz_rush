@@ -255,6 +255,14 @@ void main() {
     );
     // QuizIdle (screen opened without a round) shows the same loading view.
     expect(find.text('Getting questions…'), findsOneWidget);
+    // Explains the wait (rate limit: one request per 5 s, up to 3 requests).
+    expect(
+      find.text(
+        'The quiz server allows one request every 5 seconds, '
+        'so this can take up to 15 seconds.',
+      ),
+      findsOneWidget,
+    );
     expect(container.read(quizControllerProvider), isA<QuizIdle>());
   });
 

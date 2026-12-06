@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quiz_rush/app/providers.dart';
+import 'package:quiz_rush/core/widgets/app_logo.dart';
 import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
 
@@ -64,5 +65,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Choose a category'), findsOneWidget);
+  });
+
+  testWidgets('logo flies from Home to Categories (Hero)', (tester) async {
+    await tester.pumpWidget(await _signedInApp());
+    await tester.pumpAndSettle();
+    final logoText = find.text('QuizRush');
+    final homeHeight = tester.getRect(logoText).height;
+
+    await tester.tap(find.text('Play'));
+    await tester.pump(); // the flight starts
+    await tester.pump(const Duration(milliseconds: 150)); // mid-flight
+    // getRect includes the FittedBox scaling, so it shows the in-between size.
+    final midHeight = tester.getRect(logoText).height;
+
+    await tester.pumpAndSettle();
+    expect(find.byType(AppLogo), findsOneWidget); // only the Categories logo
+    final categoriesHeight = tester.getRect(logoText).height;
+
+    expect(categoriesHeight, lessThan(homeHeight));
+    expect(midHeight, lessThan(homeHeight));
+    expect(midHeight, greaterThan(categoriesHeight));
   });
 }

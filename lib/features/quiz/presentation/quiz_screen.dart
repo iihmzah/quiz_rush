@@ -129,14 +129,26 @@ class _LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('Getting questions…'),
-        ],
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            const Text('Getting questions…'),
+            const SizedBox(height: 8),
+            // Up to 3 requests (token, reset, questions) 5 s apart: say why
+            // the wait can be long so it does not look frozen.
+            Text(
+              'The quiz server allows one request every 5 seconds, '
+              'so this can take up to 15 seconds.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
   }
