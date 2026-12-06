@@ -22,10 +22,10 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 
 ## Slide 3. What the course asks for, and where it is
 
-- Animations: timer ring, shake, slide, score-chip Hero, confetti
+- Animations: timer ring, shake, slide, two Hero flights (score chip, logo), confetti
 - REST API: Open Trivia DB
 - State management: Riverpod
-- Tests: 189 tests, 98.6 % line coverage
+- Tests: 194 tests, 98.6 % line coverage
 - Docs: README, architecture, user guide, test report, bug list
 
 **Speaker notes:** "These are the graded areas. Each one has its own slide or part of the demo. I will point to the file for each."
@@ -55,7 +55,7 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 - Text requested as `url3986` and decoded; answers shuffled once
 - Riverpod auto-retry switched off
 
-**Speaker notes:** "The server blocks you if you call too often, so I wrote a queue that spaces requests 5 seconds apart. If the token is unknown or used up I fix it once and try once, never in a loop. Riverpod 3 retries failed providers by itself, and that would break the rule, so I turned it off in main.dart."
+**Speaker notes:** "The server blocks you if you call too often, so I wrote a queue that starts each request 5 seconds after the previous one finished, and the loading screen says why it can take up to 15 seconds. If the token is unknown or used up I fix it once and try once, never in a loop. Riverpod 3 retries failed providers by itself, and that would break the rule, so I turned it off in main.dart."
 
 ## Slide 7. The timer and testing it
 
@@ -69,7 +69,7 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 ## Slide 8. Animations
 
 - TimerRing (CustomPainter), answer colour fade + shake, progress bar
-- Question slide (AnimatedSwitcher), Hero score chip (Quiz to Results)
+- Question slide (AnimatedSwitcher), Hero flights: score chip (Quiz to Results) and logo (Home to Categories)
 - Score count-up, confetti, staggered scoreboard rows
 - Reduced-motion fallback everywhere
 
@@ -87,7 +87,7 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 
 ## Slide 10. Testing, lessons and next steps
 
-- 189 tests all passing, `flutter analyze` clean
+- 194 tests all passing, `flutter analyze` clean
 - Real bugs found by reviews and tests (`docs/bug_list.md`)
 - 98.6 % line coverage of the files the tests load
 - Not yet tested automatically: the two Firebase classes and `main.dart`

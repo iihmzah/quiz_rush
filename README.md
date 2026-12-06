@@ -15,7 +15,7 @@ Questions come from the free [Open Trivia DB](https://opentdb.com/) web API.
 - The correct answer is shown for 1 second after each choice, then the next question slides in.
 - Best score per category and difficulty is stored on the phone (works offline).
 - Scoreboard (top 20, category filter, your row marked "(you)").
-- Animations: timer ring, answer colour fade and shake, progress bar, question slide, Hero flight of the score chip (Quiz to Results),
+- Animations: timer ring, answer colour fade and shake, progress bar, question slide, Hero flights: score chip (Quiz→Results) and logo (Home→Categories),
   score count-up, confetti, staggered scoreboard rows. All have a reduced-motion fallback.
 - Accessibility: screen-reader labels, colour contrast checked by tests, tap targets of at least 48 px.
 - Friendly error messages with a Retry button (offline, rate limit, no questions, scoreboard down).
@@ -70,7 +70,7 @@ development step switches the two providers from the in-memory classes to the Fi
 | Install packages | `flutter pub get` |
 | Run | `flutter run` |
 | Analyze (must say "No issues found!") | `flutter analyze` |
-| Test (189 tests) | `flutter test` |
+| Test (194 tests) | `flutter test` |
 | Test with coverage | `flutter test --coverage` |
 | Release APK | `flutter build apk --release` |
 
@@ -91,7 +91,7 @@ lib/
   core/         errors (Result, Failure), network (throttle, JSON helper), html decode, shared widgets
   features/     categories · quiz · results · scoreboard · auth · home
                 each split into data/ (API, Firebase, DTOs) · domain/ (models, rules) · presentation/ (screens, providers)
-test/           mirrors lib/ (189 tests, 98.6 % line coverage of the files the tests load)
+test/           mirrors lib/ (194 tests, 98.6 % line coverage of the files the tests load)
 docs/           documents (see below)
 firestore.rules, firestore.indexes.json   Firestore security rules and index
 ```

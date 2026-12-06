@@ -103,7 +103,7 @@ All screens are portrait phone layouts. `[ ... ]` is a button, `( ... )` is a ch
 ```
 +--------------------------------------+
 |  <-  Choose a category               |
-|                                      |
+|           ( logo, small )            |   Hero tag "app-logo" (flies in from Home)
 |   Difficulty                         |
 |   [ Easy | *Medium* | Hard ]         |   segmented control, Medium default
 |                                      |
@@ -172,7 +172,8 @@ Loading state:                Error state:
 |                                      |
 |          ( New best! )               |   badge, only for a new best score
 |                                      |
-|              1 240                   |   score, counts up from 0 (display 36 / w800)  Hero tag "score-chip"
+|            ( Score 1240 )            |   score chip, Hero tag "score-chip" (flies in from Quiz)
+|              1 240                   |   big score, counts up from 0 (display 36 / w800)
 |              points                  |
 |                                      |
 |   +--------------+ +-------------+   |
@@ -238,8 +239,8 @@ plus the same correct / wrong / streak colours. The app follows the phone settin
 Contrast note (approximate WCAG ratios):
 
 - White text on primary `#5B3DF5` is about 6:1 (passes AA for normal text).
-- White text on correct (about 2.6:1) and on streak amber (about 1.8:1) is too weak. Use dark text (`#1B1B1F`) on those two colours.
-- White text on wrong `#E5484D` is about 3.9:1: fine for large or bold text (answer buttons are 16 / w600 or bigger), not for small text.
+- White text on the status colours (correct, wrong, streak amber) is too weak, so the app uses dark text (`#1B1B1F`) on
+  every status colour (answer buttons and the streak chip).
 - The right/wrong state is never shown by colour alone: the feedback line also says "Correct" or "Wrong", and the buttons
   get a check or cross icon (helps colour-blind users).
 
@@ -258,12 +259,12 @@ Font: Roboto (the Flutter default, so no font files to add).
 
 | Animation | Where | How |
 |---|---|---|
-| Timer ring | Quiz | `AnimationController` of 15 s drives a circular progress ring; colour shifts from primary to wrong in the last 5 s |
+| Timer ring | Quiz | `AnimationController` of 15 s drives a circular progress ring; colour is green (correct), amber at 10 s or less, red (wrong) at 5 s or less |
 | Answer colour + shake | Quiz | `AnimatedContainer` fades the chosen button to green/red and the correct one to green; a wrong choice also shakes sideways once |
 | Progress bar | Quiz | `TweenAnimationBuilder` slides the bar to the next step after each question |
 | Question slide | Quiz | `AnimatedSwitcher` slides the old question out and the next one in after the 1 s reveal |
-| Hero: logo | Login and Home | Same `Hero` tag "app-logo". Not active in the built app: `AuthGate` swaps Login for Home inside one route, so no flight happens |
-| Hero: score chip | Quiz to Results | Same `Hero` tag "score-chip" so the score chip grows into the big score |
+| Hero: score chip | Quiz to Results | Same `Hero` tag "score-chip": the score chip flies into a same-size chip on Results. The big number below it is a separate count-up |
+| Hero: logo | Home to Categories | Same `Hero` tag "app-logo": the big Home logo shrinks into the small logo on Categories (and back). Login shares the tag but does not fly: `AuthGate` swaps Login and Home inside one route |
 | Score count-up | Results | `TweenAnimationBuilder<int>` counts from 0 to the final score |
 | Confetti | Results | Simple falling-pieces animation, played only on a new best or when accuracy is 70% or more |
 | Reduced-motion fallback | Everywhere | If `MediaQuery.disableAnimations` is true: no shake, no slide, no confetti, no count-up; changes happen instantly (colours still change, the 1 s reveal stays) |

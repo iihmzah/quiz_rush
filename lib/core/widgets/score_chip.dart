@@ -4,7 +4,7 @@ import '../../app/constants.dart';
 import '../../app/theme.dart';
 
 /// Small pill showing the score (and a flame when on a streak).
-/// The Hero lets it fly into the big score on the Results screen.
+/// The Hero lets it fly into the same chip on the Results screen.
 class ScoreChip extends StatelessWidget {
   const ScoreChip({super.key, required this.score, this.streak = 0});
 

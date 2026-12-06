@@ -43,12 +43,12 @@ The real Firebase classes are written and get switched on after the Firebase pro
 
 - **What:** `TriviaApi` downloads 10 questions; `CategoriesApi` downloads the category list.
 - **How (rate limit):** the server allows 1 request per 5 seconds. `RequestThrottle.run` puts every request in a queue and starts each one at least
-  5 seconds after the previous one started. One throttle (`requestThrottleProvider`) is shared by both APIs.
+  5 seconds after the previous request finished (counting from the end, so a slow network can never squeeze two requests closer than 5 s). One throttle (`requestThrottleProvider`) is shared by both APIs.
 - **How (token):** the app asks for a session token once and stores it (`SessionTokenStore`, in `shared_preferences`). The server then does not send
   questions it already sent for that token.
 - **How (response codes):** 0 = questions OK. 1 = not enough questions, message shown. 2 = invalid parameter, generic message. 3 = token not found, the
   token is cleared and a new one requested. 4 = token has no more questions, the token is reset. Codes 3 and 4 recover **once** (`canRecover`), so there is
-  never a loop. 5 = rate limit, "quiz server is busy" message.
+  never a loop. 5 = rate limit, "quiz server is busy" message (also when the token request or token reset gets code 5).
 - **How (text):** the request has `encode=url3986`, so text is percent-encoded and decoded with `decodeTriviaText` (no strange `&quot;` in questions).
 - **How (answers):** the four answers are shuffled once, in `questionFromJson`, and stored in `Question.answers`. Rebuilding the screen never reshuffles.
 - **How (errors):** `getJson` has a 10-second timeout; `messageForError` turns exceptions into messages. The API returns a typed `Result` (`Ok` or `Err(message)`).
@@ -86,7 +86,7 @@ The real Firebase classes are written and get switched on after the Firebase pro
 | Shake | A wrong button wiggles left-right for 400 ms | `AnimationController` + sine wave in `Transform.translate` | Gives physical feedback; only when it turns wrong | `lib/core/widgets/answer_button.dart` |
 | Progress bar | Bar grows smoothly per answered question | `TweenAnimationBuilder` | Easiest way to animate to a new number | `lib/features/quiz/presentation/quiz_screen.dart` |
 | Question slide | Old card leaves left, new one arrives from the right | `AnimatedSwitcher` with a new `ValueKey` per question | It animates when the key changes; feedback changes keep the key so buttons just recolour | `lib/features/quiz/presentation/quiz_screen.dart` |
-| Hero | The score chip flies from Quiz to Results. (`AppLogo` also has a Hero tag `app-logo`, but Login to Home does not animate because `AuthGate` swaps the screens inside one route.) | `Hero` with the same tag (`score-chip`) on both screens | Shows continuity between screens | `lib/core/widgets/score_chip.dart`, `lib/core/widgets/app_logo.dart` |
+| Hero | Two flights: the score chip flies from Quiz to Results, and the logo flies from Home to Categories (and back). Login shares the logo tag but does not fly, because `AuthGate` swaps Login and Home inside one route. | `Hero` with the same tag on both screens (`score-chip`, `app-logo`); `FittedBox` inside the logo lets it scale smoothly in flight | Shows continuity between screens | `lib/core/widgets/score_chip.dart`, `lib/core/widgets/app_logo.dart` |
 | Score count-up | Number counts from 0 to the score in 1.2 s | `TweenAnimationBuilder<int>` | Rewarding, and cheap to build | `lib/features/results/presentation/results_screen.dart` |
 | Confetti | 60 falling pieces for 2 s, played once | `CustomPainter` repainting from an `AnimationController`; shown on a new best **or** accuracy of 70 % or more | Decorative, ignores taps, hidden from screen readers | `lib/features/results/presentation/widgets/confetti.dart` |
 | Scoreboard rows | Rows fade and slide up one after another | `TweenAnimationBuilder`, duration grows with rank | Staggered entrance looks lively | `lib/features/scoreboard/presentation/scoreboard_screen.dart` |
@@ -127,7 +127,7 @@ Rule of thumb I used: **implicit** animation (`AnimatedContainer`, `TweenAnimati
 
 ### 11. Testing
 
-- **What:** 189 tests, all passing, 98.6 % line coverage (1055 of 1070 lines) of the files the tests load; `flutter analyze` is clean.
+- **What:** 194 tests, all passing, 98.6 % line coverage (1065 of 1080 lines) of the files the tests load; `flutter analyze` is clean.
 - **How:** unit tests for models, scoring and API; controller tests; widget tests for each screen; one end-to-end test (`test/app_flow_test.dart`) plays a full round.
   Fakes replace the network (`MockClient`), auth, scoreboard and `SharedPreferences`. Time-based code is tested with `fakeAsync` (from the `fake_async` package) or `tester.pump(Duration)`,
   so 15 seconds pass instantly.
@@ -156,7 +156,7 @@ Riverpod 3 automatically retries a provider that failed. Open Trivia DB allows o
 the message and the user decides to tap Retry.
 
 **3. How do you handle the rate limit?**
-`RequestThrottle` queues every request and starts each one at least 5 seconds after the previous. One throttle is shared by the questions, token and categories calls. If the server still answers code 5, the app shows "The quiz server is busy" and
+`RequestThrottle` queues every request and starts each one at least 5 seconds after the previous request finished. One throttle is shared by the questions, token and categories calls. While waiting, the quiz screen explains that loading can take up to 15 seconds. If the server still answers code 5 (also on a token call), the app shows "The quiz server is busy" and
 a Retry button. Nothing calls the API in a loop.
 
 **4. What are the response codes and how do you handle 3 and 4?**
@@ -185,7 +185,7 @@ Not yet, and I say so openly. The code for it exists (`FirebaseAuthRepository`, 
 The design makes the switch a small change (switch two providers in `lib/app/providers.dart` and add `Firebase.initializeApp` in `main.dart`).
 
 **11. How does the Hero animation work?**
-A `Hero` widget on two screens with the **same tag** makes Flutter fly the widget between them during navigation. The working flight is the score chip, tag `score-chip` (Quiz to Results). The logo also has a tag (`app-logo`), but Login to Home does not animate in the current `AuthGate`, which swaps the screens inside one route. I would fix that by navigating with a route instead. The tag must be unique on each screen.
+A `Hero` widget on two screens with the **same tag** makes Flutter fly the widget between them during navigation. There are two flights: the score chip, tag `score-chip` (Quiz to Results), and the logo, tag `app-logo` (Home to Categories, where the big logo shrinks into a small one). Login also shows the logo, but Login to Home does not fly because `AuthGate` swaps the screens inside one route, not with navigation. The tag must be unique on each screen.
 
 **12. Why `AnimatedSwitcher` for the question slide?**
 It animates automatically when its child changes. I give each `QuestionCard` a `ValueKey` of the question index, so a new question is seen as a new child and slides in from the right while the old one leaves. During feedback the key stays the same,
@@ -213,7 +213,7 @@ Firestore writes wait forever offline, so I stop waiting after 10 seconds.
 The project rule says every repository returns typed results with user-facing messages. A `sealed` `Result` forces the caller to handle both cases, and the message is already safe to show. The controllers still catch unexpected exceptions so nothing hangs.
 
 **19. How good is your test coverage and what is missing?**
-189 tests pass, line coverage is 98.6 % of the 45 files the tests load. Missing: the two Firebase classes and `main.dart` have no automated tests (real coverage 0 % there), and the Firestore rules will be checked in the Firebase console once it is connected; not yet done. Nothing is tested against the real Open Trivia DB because it is
+194 tests pass, line coverage is 98.6 % of the 45 files the tests load. Missing: the two Firebase classes and `main.dart` have no automated tests (real coverage 0 % there), and the Firestore rules will be checked in the Firebase console once it is connected; not yet done. Nothing is tested against the real Open Trivia DB because it is
 rate limited and its content changes.
 
 **20. What would you improve?**
@@ -232,5 +232,5 @@ From my own `docs/bug_list.md` open limitations: (a) catch more exception types 
 | API limit | 1 request per 5 seconds (`apiMinInterval`) |
 | Feedback time | 1 second (`feedbackDuration`) |
 | Scoreboard | top 20 (`scoreboardLimit`), submit timeout 10 s |
-| Tests / coverage | 189 / 98.6 % |
+| Tests / coverage | 194 / 98.6 % |
 | APK | about 51 MB, debug key |

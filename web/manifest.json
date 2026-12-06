@@ -1,11 +1,11 @@
 {
-    "name": "quiz_rush",
-    "short_name": "quiz_rush",
+    "name": "QuizRush",
+    "short_name": "QuizRush",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#5B3DF5",
     "theme_color": "#5B3DF5",
-    "description": "A new Flutter project.",
+    "description": "QuizRush: a timed trivia quiz with categories, a scoreboard and animations.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

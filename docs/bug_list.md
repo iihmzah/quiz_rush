@@ -19,6 +19,10 @@ was fine but a test would not have caught a break.
 | BUG-05 | Default difficulty was Easy, the design says Medium | Low | Code review (Task 9) | Open the category screen: Easy is selected. `docs/design.md` says Medium. | The provider default did not follow the approved design. | `1832a76` fix(ui): open quiz immediately, test start() and best score | Fixed |
 | BUG-06 | Release APK had no INTERNET permission | High | Release-build check (INTERNET permission was only in the debug/profile manifests) | Build `flutter build apk --release` and open a category. Every request would fail with the offline message. | The INTERNET permission was only in the debug/profile manifests that Flutter generates, not in the main manifest used by release builds. | `5ffb579` feat(release): accessibility pass, app icon, splash and release build (test `android_manifest_test.dart` guards it) | Fixed |
 | BUG-07 | Release build ran out of memory | Low (build only) | Task 13 release build | Run `flutter build apk --release` on an 8 GB machine. Gradle fails with an out-of-memory error. | `android/gradle.properties` asked for `-Xmx8G`, more than the machine could give. | `5ffb579` (heap lowered to 2 GB) | Fixed |
+| BUG-08 | Two requests could reach the server less than 5 s apart | Medium | Final code review | Not observed; found by reading the code. If one request is slow (for example 2 s on a weak network), the next one still started 5 s after the first STARTED, so the server could see them only 3 s apart and answer code 5 ("busy"). | `RequestThrottle` counted the 5 s from the start of the previous request, not from its end. | `17e5ede` fix(api): space Open Trivia DB requests after completion and report rate limits on token calls (test "the 5 s gap is counted from when the previous request FINISHED") | Fixed |
+| BUG-09 | Rate limit on the token request showed the generic error | Low | Final code review | Not observed; reproduced in a test. If the token request or token reset answers code 5, the app said "Something went wrong" instead of "The quiz server is busy". | `_requestNewToken` and `_resetToken` treated every non-zero code the same. | `17e5ede` (same commit as BUG-08; tests "code 5 on the token request / reset -> busy message") | Fixed |
+| BUG-10 | Long silent wait while questions load | Low | Final code review | Start a round without a stored token: the screen only says "Getting questions…" for 5-15 s (token, maybe reset, then questions, 5 s apart), which can look frozen. | The loading view did not explain the rate-limit wait. | `1857f52` feat(ui): explain loading wait and add Home-to-Categories logo Hero | Fixed |
+| BUG-11 | Home could show the e-mail name instead of the chosen display name after registering | Medium | Final code review | Not observed (Firebase is not connected yet); expected from how Firebase works. Register with a display name: Home may show the part of the e-mail before `@`. | The repository listened to Firebase `authStateChanges`, which fires before the display name is saved and not again when the profile changes. | `53dbd26` fix(auth): refresh profile after registration via userChanges | Fixed (not yet checked on a real Firebase project) |
 
 ## 2. Test defects found and fixed
 
@@ -53,6 +57,12 @@ the current code (most were re-checked against the code; LIM-08, LIM-11 and LIM-
 | LIM-09 | Answer buttons have no ink ripple (the coloured container hides it). | Low | `core/widgets/answer_button.dart` | Colour and icon feedback still work. |
 | LIM-10 | `TimerRing` reads its duration only on first build; the 5 s / 10 s colour thresholds are fixed numbers. | Low | `core/widgets/timer_ring.dart` | The app always uses 15 s. |
 | LIM-11 (from review notes) | Email validator is forgiving: `a@b.` is accepted. | Low | `validators.dart` | Firebase rejects bad addresses on submit. |
-| LIM-12 | Web manifest still says `quiz_rush` as the name. | Low | `web/manifest.json` | Web is only used for a Chrome preview; Android is the target. |
+| LIM-12 | Web manifest said `quiz_rush` as the name. | Low | `web/manifest.json` | **Fixed** in the final review ("docs: final review fixes"): name and short name are now "QuizRush". |
 | LIM-13 (from review notes) | Test gaps: no tests for reduced-motion in the quiz screen, Play again then finish then Home, or double-tap on Results. | Low | `test/` | Core flows are covered by `app_flow_test.dart`. |
 | LIM-14 | Firebase repositories and `main.dart` have no automated tests. | Medium | see test report section 5 | Checked by hand in the Firebase step. |
+
+## 4. Improvements from the final review (not bugs)
+
+| ID | Improvement | Where | Commit |
+|---|---|---|---|
+| IMP-01 | Second real Hero flight: the logo flies from Home to Categories (and back). Before, the logo Hero never flew because Login and Home share one route. | `core/widgets/app_logo.dart`, `categories_screen.dart` (test "logo flies from Home to Categories (Hero)") | `1857f52` |

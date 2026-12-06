@@ -119,7 +119,7 @@ Notes:
 - `sharedPreferencesProvider` throws on purpose until `main()` overrides it with the loaded instance. Tests override it with a fake.
 - `main.dart` sets `retry: (_, _) => null` on the `ProviderScope`. Riverpod 3 would otherwise retry a failed provider by itself, which could
   break the 5-second rule.
-- Tests replace any provider with `overrideWithValue`; that is how the 189 tests run without internet or Firebase.
+- Tests replace any provider with `overrideWithValue`; that is how the 194 tests run without internet or Firebase.
 
 ## 3. Sequence: one answered question
 

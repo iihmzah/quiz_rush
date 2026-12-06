@@ -23,8 +23,8 @@ Home shows `Hi, <your name>` and **Your best score** (`--` if you have not playe
 ## 3. Play a round
 
 1. Tap **Play**. Choose **Easy**, **Medium** or **Hard** at the top (Medium is selected at first).
-2. Tap a category. The quiz opens and says "Getting questions…". The first load can take several seconds because the question
-   server only allows one request every 5 seconds.
+2. Tap a category. The quiz opens and says "Getting questions…". The first load can take up to 15 seconds because the question
+   server only allows one request every 5 seconds; the screen tells you this under the spinner.
 3. Read the question. The ring shows the seconds left. It is green, turns amber at 10 seconds and red at 5 seconds.
 4. Tap one of the four answers.
 5. The correct answer turns green for 1 second. If you were wrong, your choice turns red and shakes. A line under the answers tells you
