@@ -168,7 +168,7 @@ Loading state:                Error state:
 
 ```
 +--------------------------------------+
-|        * confetti falls *            |   only if the score is a new best
+|        * confetti falls *            |   only on a new best or accuracy >= 70%
 |                                      |
 |          ( New best! )               |   badge, only for a new best score
 |                                      |
@@ -265,5 +265,5 @@ Font: Roboto (the Flutter default, so no font files to add).
 | Hero: logo | Login and Home | Same `Hero` tag "logo" so the logo flies between the screens |
 | Hero: score chip | Quiz to Results | Same `Hero` tag "score" so the score chip grows into the big score |
 | Score count-up | Results | `TweenAnimationBuilder<int>` counts from 0 to the final score |
-| Confetti | Results | Simple falling-pieces animation, played only when the score is a new best |
+| Confetti | Results | Simple falling-pieces animation, played only on a new best or when accuracy is 70% or more |
 | Reduced-motion fallback | Everywhere | If `MediaQuery.disableAnimations` is true: no shake, no slide, no confetti, no count-up; changes happen instantly (colours still change, the 1 s reveal stays) |

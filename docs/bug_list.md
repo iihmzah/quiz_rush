@@ -12,12 +12,12 @@ was fine but a test would not have caught a break.
 
 | ID | Title | Severity | Found by | Steps to reproduce | Cause | Fix commit | Status |
 |---|---|---|---|---|---|---|---|
-| BUG-01 | Registering reported failure after the account was created | Medium | Code review (Task 6) | Register a new email. If the second step (saving the display name / profile) fails, the app shows an error although the account now exists. Trying again says "email already in use". | `registerWithEmail` created the account and then put the profile step inside the same error handling, so a later failure turned the whole call into `Err`. | `25cb0ee` fix(auth): don't report failure after account creation succeeds | Fixed |
+| BUG-01 | Registering reported failure after the account was created | Medium | Code review (Task 6) | Register a new email. If the second step (saving the display name / profile) fails, the app shows an error although the account now exists. Trying again would be expected to say "email already in use" (expected behaviour from how Firebase works, not observed). | `registerWithEmail` created the account and then put the profile step inside the same error handling, so a later failure turned the whole call into `Err`. | `25cb0ee` fix(auth): don't report failure after account creation succeeds | Fixed |
 | BUG-02 | Saving results or signing in could stay on "loading" forever | Medium | Code review (Task 7) | Make the repository throw an unexpected error while saving a result or signing in. The screen keeps its spinner and never shows an error. | `ResultsController.save` and `AuthController._run` did not turn a thrown error into an error state. | `fd9a09e` fix(state): never leave save or sign-in stuck in loading | Fixed |
 | BUG-03 | Retry after a failed save was skipped | Medium | Code review (Task 7) | Make the first save fail, then call save again for the same round. Nothing happens. | The "already saved this round" marker was set before the work started, so it stayed set after a failure. | `fd9a09e` (same commit as BUG-02) | Fixed |
-| BUG-04 | Quiz could be left under Results when the last question timed out during the quit dialog | Medium | Test written by the implementer (Task 10) | Press Back to open "Quit this round?" and wait until the last question's 15 s ends. Results opens, but the Quiz screen stays below it, so Back returns to a dead quiz. | The dialog close popped one route without checking whether the screen was still on top. | `102abe8` feat(ui): add quiz and results screens with animations (fixed in the same commit; test "round ending while the quit dialog is open still opens Results") | Fixed |
+| BUG-04 | Quiz could be left under Results when the last question timed out during the quit dialog | Medium | Implementer's own test (Task 10), caught before the first commit, so it never appeared in review or git history | Press Back to open "Quit this round?" and wait until the last question's 15 s ends. Results would have opened with the Quiz screen left below it, so Back would have returned to a dead quiz. | The dialog close popped one route without checking whether the screen was still on top. | `102abe8` feat(ui): add quiz and results screens with animations (fixed in the same commit; test "round ending while the quit dialog is open still opens Results") | Fixed |
 | BUG-05 | Default difficulty was Easy, the design says Medium | Low | Code review (Task 9) | Open the category screen: Easy is selected. `docs/design.md` says Medium. | The provider default did not follow the approved design. | `1832a76` fix(ui): open quiz immediately, test start() and best score | Fixed |
-| BUG-06 | Release APK had no INTERNET permission | High | Task 13 release work (checked in the release manifest) | Build `flutter build apk --release` and open a category. Every request would fail with the offline message. | The INTERNET permission was only in the debug/profile manifests that Flutter generates, not in the main manifest used by release builds. | `5ffb579` feat(release): accessibility pass, app icon, splash and release build (test `android_manifest_test.dart` guards it) | Fixed |
+| BUG-06 | Release APK had no INTERNET permission | High | Release-build check (INTERNET permission was only in the debug/profile manifests) | Build `flutter build apk --release` and open a category. Every request would fail with the offline message. | The INTERNET permission was only in the debug/profile manifests that Flutter generates, not in the main manifest used by release builds. | `5ffb579` feat(release): accessibility pass, app icon, splash and release build (test `android_manifest_test.dart` guards it) | Fixed |
 | BUG-07 | Release build ran out of memory | Low (build only) | Task 13 release build | Run `flutter build apk --release` on an 8 GB machine. Gradle fails with an out-of-memory error. | `android/gradle.properties` asked for `-Xmx8G`, more than the machine could give. | `5ffb579` (heap lowered to 2 GB) | Fixed |
 
 ## 2. Test defects found and fixed
@@ -37,8 +37,8 @@ had been broken. They were found in code review and strengthened.
 
 ## 3. Open known limitations
 
-These were noted by reviewers, accepted for this project, and are still true in
-the current code (each was checked). None blocks normal use.
+These were noted by reviewers, accepted for this project, and are believed to still be true in
+the current code (most were re-checked against the code; LIM-08, LIM-11 and LIM-13 come from review notes only). None blocks normal use.
 
 | ID | Limitation | Severity | Where | Notes |
 |---|---|---|---|---|
@@ -49,10 +49,10 @@ the current code (each was checked). None blocks normal use.
 | LIM-05 | Retrying after only the scoreboard upload failed loses the "New best!" badge. | Low | `results_controller.dart` | The score is still saved locally. |
 | LIM-06 | `feedbackMessage` repeats the streak rule (x1.5 from 3) in the UI instead of reading it from the answer feedback. | Low | `question_card.dart` | Change the rule in two places if it ever changes. |
 | LIM-07 | The quit-dialog close pops exactly one route, which is fragile if the screen structure changes. | Low | `quiz_screen.dart` | Covered by tests today. |
-| LIM-08 | Double-tapping a button on Results can open the next screen twice. | Low | `results_screen.dart` | Cosmetic; Back returns normally. |
+| LIM-08 (from review notes) | Double-tapping a button on Results can open the next screen twice. | Low | `results_screen.dart` | Cosmetic; Back returns normally. |
 | LIM-09 | Answer buttons have no ink ripple (the coloured container hides it). | Low | `core/widgets/answer_button.dart` | Colour and icon feedback still work. |
 | LIM-10 | `TimerRing` reads its duration only on first build; the 5 s / 10 s colour thresholds are fixed numbers. | Low | `core/widgets/timer_ring.dart` | The app always uses 15 s. |
-| LIM-11 | Email validator is forgiving: `a@b.` is accepted. | Low | `validators.dart` | Firebase rejects bad addresses on submit. |
+| LIM-11 (from review notes) | Email validator is forgiving: `a@b.` is accepted. | Low | `validators.dart` | Firebase rejects bad addresses on submit. |
 | LIM-12 | Web manifest still says `quiz_rush` as the name. | Low | `web/manifest.json` | Web is only used for a Chrome preview; Android is the target. |
-| LIM-13 | Test gaps: no tests for reduced-motion in the quiz screen, Play again then finish then Home, or double-tap on Results. | Low | `test/` | Core flows are covered by `app_flow_test.dart`. |
+| LIM-13 (from review notes) | Test gaps: no tests for reduced-motion in the quiz screen, Play again then finish then Home, or double-tap on Results. | Low | `test/` | Core flows are covered by `app_flow_test.dart`. |
 | LIM-14 | Firebase repositories and `main.dart` have no automated tests. | Medium | see test report section 5 | Checked by hand in the Firebase step. |

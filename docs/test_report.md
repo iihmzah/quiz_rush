@@ -143,7 +143,7 @@ note). Firebase rows are done in the Firebase step, after `flutterfire configure
 | # | Step | Expected | Result |
 |---|---|---|---|
 | 1 | Install the release APK (`build/app/outputs/flutter-apk/app-release.apk`) on an Android phone and open it | Splash screen, then Login; app name and icon read "QuizRush" | Not run yet |
-| 2 | Tap "Continue as guest" (Firebase) | Home opens with a guest name such as "Guest A1B2" | Not run yet |
+| 2 | Tap "Play as guest" (Firebase) | Home opens with a guest name such as "Player-A1B2" | Not run yet |
 | 3 | Register a new account with email, password (6+ chars) and display name (Firebase) | Home opens with the display name | Not run yet |
 | 4 | Sign out, then sign in with a wrong password | Friendly error message, no crash | Not run yet |
 | 5 | Play > pick a category > pick a difficulty | Quiz opens at once; questions load over the internet (release APK, so the INTERNET permission works) | Not run yet |
@@ -155,7 +155,7 @@ note). Firebase rows are done in the Firebase step, after `flutterfire configure
 | 11 | Open Scoreboard from Results or Home (Firebase) | Your score is listed, marked "(you)", top 3 have medals; the category filter works | Not run yet |
 | 12 | Start two rounds quickly, one right after the other | Second request waits for the 5 s rate limit; no crash or repeated questions | Not run yet |
 | 13 | Turn on flight mode, then start a round | Friendly offline message and a Retry button; turning flight mode off and tapping Retry works | Not run yet |
-| 14 | Play a round in flight mode after one online round | Home still shows the saved best score (stored locally) | Not run yet |
+| 14 | After one online round, switch on flight mode and open Home | Home still shows the saved best score (stored locally) | Not run yet |
 | 15 | Trigger the rate-limit message (response code 5), for example by pressing Retry repeatedly | Friendly "busy, try again" message, not an error dump | Not run yet |
 | 16 | Switch the phone to dark mode | All screens readable; answer feedback colours still clear | Not run yet |
 | 17 | Turn on TalkBack and play one question | Answer buttons read their text and state (correct / wrong); timer reads the seconds left; scoreboard medals read the rank | Not run yet |
