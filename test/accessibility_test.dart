@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quiz_rush/app/providers.dart';
+import 'package:quiz_rush/core/widgets/answer_button.dart';
 import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
 import 'package:quiz_rush/features/categories/domain/category.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
@@ -98,6 +99,21 @@ Future<void> _expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(textContrastGuideline));
 }
 
+/// Colour the answer button showing [answer] is painting right now.
+/// Reads the DecoratedBox inside AnimatedContainer: that one holds the
+/// in-between colour, while AnimatedContainer.decoration is only the target.
+Color _backgroundOf(WidgetTester tester, String answer) {
+  final box = find.descendant(
+    of: find.ancestor(
+      of: find.text(answer),
+      matching: find.byType(AnswerButton),
+    ),
+    matching: find.byType(DecoratedBox),
+  );
+  final decoration = tester.widget<DecoratedBox>(box.first).decoration;
+  return (decoration as BoxDecoration).color!;
+}
+
 void _quit(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Navigator)))
         .read(quizControllerProvider.notifier)
@@ -106,10 +122,20 @@ void _quit(WidgetTester tester) =>
 void main() {
   for (final brightness in [Brightness.light, Brightness.dark]) {
     group('accessibility (${brightness.name})', () {
-      late SemanticsHandle handle;
+      // Disposes the semantics handle even when a guideline fails (tear-downs
+      // run too late: Flutter checks for leaked handles first).
+      void a11yTest(String name, Future<void> Function(WidgetTester) body) {
+        testWidgets(name, (tester) async {
+          final handle = tester.ensureSemantics();
+          try {
+            await body(tester);
+          } finally {
+            handle.dispose();
+          }
+        });
+      }
 
       Future<void> start(WidgetTester tester, Widget app) async {
-        handle = tester.ensureSemantics();
         // The app uses ThemeMode.system, so this picks the theme.
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -121,7 +147,7 @@ void main() {
         );
       }
 
-      testWidgets('Login', (tester) async {
+      a11yTest('Login', (tester) async {
         await start(
           tester,
           await testRoutedApp(
@@ -134,39 +160,39 @@ void main() {
         );
         await tester.pumpAndSettle();
         await _expectAccessible(tester);
-        handle.dispose();
       });
 
-      testWidgets('Home', (tester) async {
+      a11yTest('Home', (tester) async {
         await start(tester, await quizFlowApp());
         await tester.pumpAndSettle();
         await _expectAccessible(tester);
-        handle.dispose();
       });
 
-      testWidgets('Categories', (tester) async {
+      a11yTest('Categories', (tester) async {
         await start(tester, await quizFlowApp());
         await tester.pumpAndSettle();
         await tester.tap(find.text('Play'));
         await tester.pumpAndSettle();
         await _expectAccessible(tester);
-        handle.dispose();
       });
 
-      testWidgets('Quiz in progress and after a wrong answer', (tester) async {
+      a11yTest('Quiz in progress and after a wrong answer', (tester) async {
         await start(tester, await quizFlowApp());
         await openQuiz(tester);
         await _expectAccessible(tester);
 
-        // Wrong answer: shows both the red and the green answer colours.
+        // Wrong answer: the red and green feedback buttons. Their background
+        // animates for 300 ms, so wait for it (still under the 1 s reveal).
         await tester.tap(find.text('B'));
-        await tester.pump();
+        await tester.pump(); // builds the new state and starts the animation
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(_backgroundOf(tester, 'B'), const Color(0xFFE5484D)); // wrong
+        expect(_backgroundOf(tester, 'A'), const Color(0xFF2EB872)); // correct
         await _expectAccessible(tester);
         _quit(tester);
-        handle.dispose();
       });
 
-      testWidgets('Quiz with a streak chip', (tester) async {
+      a11yTest('Quiz with a streak chip', (tester) async {
         await start(tester, await quizFlowApp());
         await openQuiz(tester);
         for (var i = 0; i < 3; i++) {
@@ -175,10 +201,9 @@ void main() {
         expect(find.textContaining('\u{1F525}'), findsOneWidget);
         await _expectAccessible(tester);
         _quit(tester);
-        handle.dispose();
       });
 
-      testWidgets('Results', (tester) async {
+      a11yTest('Results', (tester) async {
         await start(
           tester,
           await testApp(
@@ -191,14 +216,12 @@ void main() {
         );
         await tester.pumpAndSettle();
         await _expectAccessible(tester);
-        handle.dispose();
       });
 
-      testWidgets('Scoreboard', (tester) async {
+      a11yTest('Scoreboard', (tester) async {
         await start(tester, await _scoreboardApp());
         await tester.pumpAndSettle();
         await _expectAccessible(tester);
-        handle.dispose();
       });
     });
   }
