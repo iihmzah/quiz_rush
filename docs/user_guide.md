@@ -9,7 +9,7 @@ QuizRush is a quick trivia game: 10 questions, 15 seconds each. The faster and t
 3. Or type an email and password and tap **Sign in**. New here? Tap **No account yet? Create account**, add a display name, then tap **Create account**.
 4. The eye icon in the password box shows or hides the password.
 
-> Note: until the app is connected to Firebase (see the README), accounts and the scoreboard only exist inside the running app on your phone.
+> Note: sign-in and the scoreboard use an online Firebase project, so you need an internet connection for them.
 > Your best score is always kept on the phone.
 
 ## 2. Home

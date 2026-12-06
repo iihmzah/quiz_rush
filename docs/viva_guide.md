@@ -4,9 +4,7 @@ How to use this page: Part A explains every area of the project in plain words (
 Part B has 20 questions an examiner is likely to ask, with short answers you can say out loud.
 Every file named here exists; open it on screen while you talk.
 
-Honest status to say first if asked: the app is complete and tested, but Firebase is **not connected yet**. Sign-in and the scoreboard run on
-in-memory fake classes (`InMemoryAuthRepository`, `InMemoryScoreboardRepository`, chosen in `lib/app/providers.dart`), so scores are local-only.
-The real Firebase classes are written and get switched on after the Firebase project is created.
+Honest status to say first if asked: the app is complete and tested and is connected to Firebase (project `quiz-rush-290fc`). The manual check on a real phone is not done yet, and the Firebase classes have no automated tests (LIM-14).
 
 ---
 
@@ -97,8 +95,7 @@ Rule of thumb I used: **implicit** animation (`AnimatedContainer`, `TweenAnimati
 
 ### 8. Firebase auth, Firestore and rules
 
-- **Status:** written, not connected yet (needs `firebase login` and `flutterfire configure`, see README). Until then `authRepositoryProvider` and
-  `scoreboardRepositoryProvider` return the in-memory fakes.
+- **Status:** connected. `main.dart` calls `Firebase.initializeApp`, and `authRepositoryProvider` / `scoreboardRepositoryProvider` return the Firebase classes. Tests override both with the in-memory fakes so they need no network.
 - **Auth:** `FirebaseAuthRepository` supports anonymous sign-in ("Play as guest") and email + password. `AuthGate` shows Login or Home depending on `authStateProvider`.
   Guests are named `Player-` + first 4 characters of the uid. Registration creates the account first; if saving the display name or profile fails afterwards, it still reports success (bug BUG-01, fixed).
   Firebase error codes are turned into friendly text by `authErrorMessage`.
@@ -181,8 +178,7 @@ Signed-in users can read `scores`. They can create a score only if the document'
 So a player can start in one tap without making an account, but still gets a real `uid` that the rules can check. Later they can use email sign-in. Guests get a generated name like `Player-A1B2`.
 
 **10. Is Firebase working right now?**
-Not yet, and I say so openly. The code for it exists (`FirebaseAuthRepository`, `FirestoreScoreboardRepository`, `firestore.rules`) but needs my Google login and `flutterfire configure`. Until then the app uses in-memory fakes, so scores are local-only.
-The design makes the switch a small change (switch two providers in `lib/app/providers.dart` and add `Firebase.initializeApp` in `main.dart`).
+It is connected: `Firebase.initializeApp` runs in `main.dart` with the generated `firebase_options.dart`, and the providers in `lib/app/providers.dart` return `FirebaseAuthRepository` and `FirestoreScoreboardRepository`. Because the screens only know the abstract repository interfaces, switching was a small change. The automated tests still use the in-memory fakes (they override the two providers), so they run without internet and are fast. The honest gap: the Firebase classes themselves have no automated tests (LIM-14), and I have not yet run the manual checklist on a phone.
 
 **11. How does the Hero animation work?**
 A `Hero` widget on two screens with the **same tag** makes Flutter fly the widget between them during navigation. There are two flights: the score chip, tag `score-chip` (Quiz to Results), and the logo, tag `app-logo` (Home to Categories, where the big logo shrinks into a small one). Login also shows the logo, but Login to Home does not fly because `AuthGate` swaps the screens inside one route, not with navigation. The tag must be unique on each screen.
@@ -218,7 +214,7 @@ rate limited and its content changes.
 
 **20. What would you improve?**
 From my own `docs/bug_list.md` open limitations: (a) catch more exception types in the Firebase classes (LIM-01); (b) validate more fields in the Firestore rules, such as `displayName` length (LIM-03); (c) avoid a duplicate scoreboard entry when a save is retried (LIM-04);
-(d) read the streak rule from one place instead of repeating "x1.5" in `question_card.dart` (LIM-06); (e) test the Firebase classes with the Firebase emulator (LIM-14); (f) sign the APK with a real key. Also connect Firebase for a real shared scoreboard.
+(d) read the streak rule from one place instead of repeating "x1.5" in `question_card.dart` (LIM-06); (e) test the Firebase classes with the Firebase emulator (LIM-14); (f) sign the APK with a real key. 
 
 ---
 

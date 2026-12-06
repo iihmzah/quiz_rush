@@ -32,6 +32,7 @@ The tests never call the real Open Trivia DB or Firebase. They use fake HTTP
 clients, an in-memory auth repository, an in-memory scoreboard repository and a
 fake `SharedPreferences`. The 5-second request throttle is replaced by a zero
 delay in widget tests so they do not wait.
+The app itself now uses the Firebase classes; every test overrides `authRepositoryProvider` and `scoreboardRepositoryProvider` with the in-memory fakes.
 
 ## 3. Results of the last run
 
@@ -138,7 +139,7 @@ Files below 100 % (small gaps): `app/auth_gate.dart` 6/7, `app/providers.dart`
 ## 6. Manual test checklist
 
 Not yet run on a device. The owner fills in the Result column (Pass / Fail +
-note). Firebase rows are done in the Firebase step, after `flutterfire configure`.
+note). Firebase is now connected, but the Firebase rows are still "Not run yet".
 
 | # | Step | Expected | Result |
 |---|---|---|---|

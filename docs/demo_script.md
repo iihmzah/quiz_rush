@@ -7,7 +7,7 @@ Goal: show the main flow, the animations and one clever technical point in two m
 - Release APK installed (`build/app/outputs/flutter-apk/app-release.apk`) or `flutter run` on the phone. Phone on Wi-Fi, sound off.
 - Be signed out so Login is the first screen.
 - Do one practice round first so the question session token already exists. This makes the first real load quicker.
-- Remember: Firebase is not connected yet, so the scoreboard only shows rounds played in this app run. Say so honestly if asked.
+- Firebase is connected: the scoreboard is shared online, so it needs internet and may show other players' scores. Do one practice sign-in beforehand to check it works.
 - Backup plan: if the internet fails, show the offline message and Retry (that is a feature too).
 - Do not run the web preview and the phone at the same time on one network: they share one public IP, so the server sees both and can answer code 5 ("busy").
 
@@ -24,7 +24,7 @@ Speak about 30 words per 10 seconds. Each row is one thing to do and one or two 
 | 1:05-1:25 | Answer the next questions quickly, aiming for 3 correct in a row. Point at the flame on the score chip. | "Points are 10 plus the seconds left. From the third correct answer in a row it is multiplied by 1.5. For example 25, 25, 37." |
 | 1:25-1:40 | Tap Back, show **Quit this round?**, tap **Stay**. | "Back asks before quitting. The clock keeps running behind the dialog, so it cannot be used to pause." |
 | 1:40-1:50 | Prepared shortcut: show the Results screen of an earlier finished round (or answer fast). Score counts up, confetti, score chip flies in from the quiz screen. | "At the end the score counts up, with confetti for a new best or 70 percent accuracy." |
-| 1:50-2:00 | Tap **Scoreboard**: rows slide in. | "The scoreboard shows the top scores. For now it is a local fake until Firebase is connected. Thank you." |
+| 1:50-2:00 | Tap **Scoreboard**: rows slide in. | "The scoreboard shows the top scores. It is stored online in Firebase Firestore. Thank you." |
 
 Tip: you cannot finish ten questions in the time left, so rehearse a shortcut. Either play a full round before the demo and
 start the demo from its Results screen, or use a recording of the end of a round. Say honestly which one you used.

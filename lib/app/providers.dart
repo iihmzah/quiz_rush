@@ -1,15 +1,17 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/network/request_throttle.dart';
 import '../features/auth/data/auth_repository.dart';
-import '../features/auth/data/in_memory_auth_repository.dart';
+import '../features/auth/data/firebase_auth_repository.dart';
 import '../features/categories/data/categories_api.dart';
 import '../features/quiz/data/session_token_store.dart';
 import '../features/quiz/data/trivia_api.dart';
 import '../features/results/data/best_scores_local.dart';
-import '../features/scoreboard/data/in_memory_scoreboard_repository.dart';
+import '../features/scoreboard/data/firestore_scoreboard_repository.dart';
 import '../features/scoreboard/data/scoreboard_repository.dart';
 
 // Shared infrastructure. Features read these instead of creating their own
@@ -58,12 +60,13 @@ final bestScoresStoreProvider = Provider<BestScoresStore>(
   (ref) => BestScoresStore(ref.watch(sharedPreferencesProvider)),
 );
 
-// In-memory until Firebase is configured with `flutterfire configure`;
-// Task 16 switches these two to the Firebase implementations.
+// Real Firebase backends. Tests override both with the InMemory* fakes
+// (see test/helpers/test_app.dart), so no test ever needs a network.
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => InMemoryAuthRepository(),
+  (ref) =>
+      FirebaseAuthRepository(FirebaseAuth.instance, FirebaseFirestore.instance),
 );
 
 final scoreboardRepositoryProvider = Provider<ScoreboardRepository>(
-  (ref) => InMemoryScoreboardRepository(),
+  (ref) => FirestoreScoreboardRepository(FirebaseFirestore.instance),
 );

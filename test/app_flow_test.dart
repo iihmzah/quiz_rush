@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:quiz_rush/app/app.dart';
 import 'package:quiz_rush/app/providers.dart';
+import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
+import 'package:quiz_rush/features/scoreboard/data/in_memory_scoreboard_repository.dart';
 
 import 'helpers/quiz_flow.dart';
 import 'helpers/test_app.dart';
@@ -32,13 +34,17 @@ void main() {
   testWidgets('guest plays a full round and sees the score on the scoreboard', (
     tester,
   ) async {
-    // The real QuizRushApp; only the network is faked (auth and scoreboard
-    // are already the in-memory repositories).
+    // The real QuizRushApp; the network, auth and scoreboard are faked so the
+    // test never touches Firebase.
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
         overrides: await baseOverrides([
           httpClientProvider.overrideWithValue(_fakeOpenTrivia()),
+          authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+          scoreboardRepositoryProvider.overrideWithValue(
+            InMemoryScoreboardRepository(),
+          ),
         ]),
         child: const QuizRushApp(),
       ),

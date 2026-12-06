@@ -20,11 +20,13 @@ Questions come from the free [Open Trivia DB](https://opentdb.com/) web API.
 - Accessibility: screen-reader labels, colour contrast checked by tests, tap targets of at least 48 px.
 - Friendly error messages with a Retry button (offline, rate limit, no questions, scoreboard down).
 
-> **Important: Firebase is not connected yet.** Until the Firebase steps below are done, sign-in and the
-> scoreboard use in-memory fake repositories (`InMemoryAuthRepository`, `InMemoryScoreboardRepository`
-> in `lib/app/providers.dart`). Scores are then **local-only**: the scoreboard shows only rounds played in the
-> current app run, and nothing is shared between phones. The real Firebase code
-> (`FirebaseAuthRepository`, `FirestoreScoreboardRepository`) is written and waiting to be switched on.
+> **Firebase is connected.** The app uses the Firebase project `quiz-rush-290fc`: Firebase Auth (anonymous and
+> email/password) and a shared Cloud Firestore scoreboard (`FirebaseAuthRepository`, `FirestoreScoreboardRepository`,
+> chosen in `lib/app/providers.dart`; `main.dart` calls `Firebase.initializeApp`). The generated files
+> `lib/firebase_options.dart` and `android/app/google-services.json` hold Firebase client identifiers, which are meant to ship
+> inside the app; they are not secrets, because access is controlled by `firestore.rules` and Firebase Auth.
+> The automated tests still use the in-memory fakes (`InMemoryAuthRepository`, `InMemoryScoreboardRepository`), so they
+> need no network. The manual check on a real device is still open (see `docs/test_report.md`, section 6).
 
 ## Screenshots (to add)
 
@@ -44,12 +46,12 @@ Put the images in `docs/screenshots/` and list them here:
 1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable) and an Android emulator or phone.
    This project was built with Flutter 3.50.2 / Dart 3.14.
 2. In the project folder run `flutter pub get` to download the packages.
-3. `flutter run` starts the app. It works without Firebase (see the note above).
+3. `flutter run` starts the app. It talks to the Firebase project above, so the phone needs internet for sign-in and the scoreboard.
 
-### Firebase setup (TODO for the owner)
+### Firebase setup (done for this project)
 
-These steps need your Google account, so they cannot be done by the code. After you finish them, the last
-development step switches the two providers from the in-memory classes to the Firebase classes.
+These steps needed the owner's Google account. They are listed so you can repeat them with your own Firebase project.
+Steps 1-7 were done for `quiz-rush-290fc`. Step 8 is run with this command (deploying is a separate action):
 
 1. Install the Firebase CLI (needs Node.js): `npm install -g firebase-tools`
 2. Log in: `firebase login`
@@ -118,7 +120,7 @@ firestore.rules, firestore.indexes.json   Firestore security rules and index
 - [x] Stage 1C — feature-first folders, dependencies, Riverpod set-up, data model
 - [x] Stage 2A — screens, router, theme, reusable widgets
 - [x] Stage 2B — models, quiz controller, scoring
-- [x] Stage 2C — Open Trivia DB client, auth and scoreboard repositories (Firebase classes written; connecting them is the owner's Firebase step)
+- [x] Stage 2C — Open Trivia DB client, auth and scoreboard repositories (Firebase classes written)
 - [x] Stage 3A — test report and bug list
 - [x] Stage 3B — accessibility pass, app icon, splash, release APK
 - [x] Stage 3C — README, architecture, user guide, demo script, presentation, viva guide

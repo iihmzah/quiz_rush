@@ -77,8 +77,8 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 
 ## Slide 9. Firebase, storage, accessibility, release
 
-- Firebase code written: anonymous + email sign-in, Firestore scoreboard, security rules
-- Honest status: connected in the last step; until then in-memory fakes, scores local-only
+- Firebase connected: anonymous + email sign-in, Firestore scoreboard, security rules
+- Connected to Firebase project `quiz-rush-290fc`; tests use in-memory fakes so they need no network
 - Best scores in `shared_preferences` (work offline)
 - Accessibility: labels, contrast and tap-size tests, not colour alone
 - Release APK about 51 MB, signed with the debug key

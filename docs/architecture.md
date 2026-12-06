@@ -38,7 +38,7 @@ flowchart TD
         FB["Firebase Auth + Cloud Firestore"]
         PREFS["SharedPreferences (phone storage)"]
     end
-    MEM["In-memory fakes (used until Firebase is connected)"]
+    MEM["In-memory fakes (used by tests only)"]
 
     Screens --> QC
     Screens --> RC
@@ -66,7 +66,7 @@ flowchart TD
 Inside every feature the folders are `data/` (talks to outside), `domain/` (plain models and rules, no Flutter) and `presentation/` (screens and providers).
 
 Why this split: the rules (scoring, the 10-question round) can be unit-tested without a screen, and the data source can be swapped
-(real Firebase or in-memory) without touching the screens. That swap is exactly what `lib/app/providers.dart` does.
+(real Firebase or in-memory) without touching the screens. The app uses the Firebase classes by default (`lib/app/providers.dart`, after `Firebase.initializeApp` in `main.dart`); tests swap in the in-memory fakes with provider overrides.
 
 ## 2. Provider dependency graph
 

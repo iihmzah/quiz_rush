@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quiz_rush/app/providers.dart';
 import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
+import 'package:quiz_rush/features/scoreboard/data/in_memory_scoreboard_repository.dart';
 import 'package:quiz_rush/features/categories/domain/category.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
 
@@ -56,6 +57,10 @@ Future<Widget> quizFlowApp({
     prefsValues: prefsValues,
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
+      // The default is Firestore; tests use the in-memory fake.
+      scoreboardRepositoryProvider.overrideWithValue(
+        InMemoryScoreboardRepository(),
+      ),
       categoriesProvider.overrideWith((ref) async => [quizTestCategory]),
       httpClientProvider.overrideWithValue(
         fakeTriviaClient(questionCalls: questionCalls),
