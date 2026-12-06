@@ -2,8 +2,9 @@ import 'dart:async';
 
 import '../../app/constants.dart';
 
-/// Makes sure requests start at least [minInterval] apart (Open Trivia DB
-/// allows 1 request per 5 s). Calls are queued one behind the other.
+/// Makes sure each request starts at least [minInterval] after the previous
+/// one FINISHED (Open Trivia DB allows 1 request per 5 s). Calls are queued
+/// one behind the other.
 class RequestThrottle {
   RequestThrottle({this.minInterval = apiMinInterval});
 
@@ -19,9 +20,14 @@ class RequestThrottle {
     _gate = nextGate.future;
 
     await previousGate;
-    // The next request may start [minInterval] after THIS one starts.
-    // Future.delayed (not DateTime.now) so fakeAsync can control it in tests.
-    Future<void>.delayed(minInterval).then((_) => nextGate.complete());
-    return request();
+    try {
+      return await request();
+    } finally {
+      // Count the 5 s from when THIS request finished (not when it started),
+      // so network delays can never make the server see two requests < 5 s
+      // apart. `finally` runs on errors too, so a failed request never
+      // blocks the queue. Future.delayed lets fakeAsync control it in tests.
+      Future<void>.delayed(minInterval).then((_) => nextGate.complete());
+    }
   }
 }

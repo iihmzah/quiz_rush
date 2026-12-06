@@ -77,7 +77,7 @@ class TriviaApi {
   Future<String> _requestNewToken() async {
     final url = Uri.parse('$openTdbTokenUrl?command=request');
     final json = await _throttle.run(() => getJson(_client, url));
-    if (json['response_code'] != 0) throw const ApiFailure(genericMessage);
+    _throwIfTokenCallFailed(json['response_code']);
     final token = json['token'] as String;
     await _tokens.save(token);
     return token;
@@ -86,6 +86,13 @@ class TriviaApi {
   Future<void> _resetToken(String token) async {
     final url = Uri.parse('$openTdbTokenUrl?command=reset&token=$token');
     final json = await _throttle.run(() => getJson(_client, url));
-    if (json['response_code'] != 0) throw const ApiFailure(genericMessage);
+    _throwIfTokenCallFailed(json['response_code']);
+  }
+
+  // Token calls can be rate-limited too (code 5): show the friendly
+  // "busy" message instead of the generic one.
+  void _throwIfTokenCallFailed(Object? code) {
+    if (code == 5) throw const ApiFailure(busyMessage);
+    if (code != 0) throw const ApiFailure(genericMessage);
   }
 }

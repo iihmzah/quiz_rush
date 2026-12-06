@@ -298,4 +298,59 @@ void main() {
       expect(started, 2);
     });
   });
+
+  test('code 5 on the token request -> busy message', () async {
+    final log = <Uri>[];
+    final (api, _) = await _make(log, (_) => http.Response(_code(5), 200));
+    final r = await api.fetchQuestions(
+      category: _category,
+      difficulty: Difficulty.easy,
+    );
+    expect((r as Err).message, _busy);
+    expect(log, hasLength(1)); // only the token request, no questions call
+  });
+
+  test('code 5 on the token reset -> busy message', () async {
+    final (api, _) = await _make([], (u) {
+      if (u.queryParameters['command'] == 'reset') {
+        return http.Response(_code(5), 200);
+      }
+      return http.Response(_code(4), 200);
+    }, prefs: {'opentdb_token': 'T'});
+    final r = await api.fetchQuestions(
+      category: _category,
+      difficulty: Difficulty.easy,
+    );
+    expect((r as Err).message, _busy);
+  });
+
+  test('token request and questions request are at least 5 s apart', () {
+    fakeAsync((async) {
+      SharedPreferences.setMockInitialValues({}); // no stored token
+      final startTimes = <Duration>[];
+      late TriviaApi api;
+      SharedPreferences.getInstance().then((prefs) {
+        api = TriviaApi(
+          MockClient((req) async {
+            startTimes.add(async.elapsed);
+            return http.Response(
+              _isToken(req.url) ? _token('T1') : _questions(),
+              200,
+            );
+          }),
+          RequestThrottle(), // real 5 s interval
+          SessionTokenStore(prefs),
+        );
+      });
+      async.flushMicrotasks();
+
+      api.fetchQuestions(category: _category, difficulty: Difficulty.easy);
+      async.elapse(const Duration(seconds: 10));
+      expect(startTimes, hasLength(2)); // token, then questions
+      expect(
+        startTimes[1] - startTimes[0],
+        greaterThanOrEqualTo(const Duration(seconds: 5)),
+      );
+    });
+  });
 }

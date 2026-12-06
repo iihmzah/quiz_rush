@@ -39,4 +39,29 @@ void main() {
       expect(value, 7);
     });
   });
+
+  test('the 5 s gap is counted from when the previous request FINISHED', () {
+    fakeAsync((async) {
+      final throttle = RequestThrottle(minInterval: const Duration(seconds: 5));
+      var started = 0;
+      // The first request is slow: it takes 2 s to answer.
+      throttle.run(() async {
+        started++;
+        await Future<void>.delayed(const Duration(seconds: 2));
+      });
+      throttle.run(() async => started++);
+      async.flushMicrotasks();
+      expect(started, 1);
+
+      // 5 s after the first STARTED is not enough (it finished at 2 s).
+      async.elapse(const Duration(seconds: 5));
+      expect(started, 1);
+      async.elapse(const Duration(milliseconds: 1999));
+      expect(started, 1);
+
+      // 5 s after the first FINISHED (2 s + 5 s = 7 s) the second starts.
+      async.elapse(const Duration(milliseconds: 1));
+      expect(started, 2);
+    });
+  });
 }
