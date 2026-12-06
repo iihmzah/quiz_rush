@@ -238,7 +238,9 @@ void main() {
       await tester.pumpWidget(wrap(const ScoreChip(score: 40, streak: 2)));
       expect(find.textContaining('🔥'), findsNothing);
       expect(find.textContaining('Score 40'), findsOneWidget);
+      expect(find.bySemanticsLabel('Score 40'), findsOneWidget);
       await tester.pumpWidget(wrap(const ScoreChip(score: 60, streak: 3)));
+      expect(find.bySemanticsLabel('Score 60, streak 3'), findsOneWidget);
       expect(find.textContaining('🔥 3'), findsOneWidget);
       final material = tester.widget<Material>(
         find.descendant(

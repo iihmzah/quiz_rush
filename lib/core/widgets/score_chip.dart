@@ -18,7 +18,8 @@ class ScoreChip extends StatelessWidget {
     return Hero(
       tag: 'score-chip',
       child: Semantics(
-        label: 'Score $score',
+        // Screen readers get the streak too (the flame emoji is excluded).
+        label: onFire ? 'Score $score, streak $streak' : 'Score $score',
         excludeSemantics: true,
         child: Material(
           color: onFire ? scheme.streak : scheme.surfaceContainerHighest,

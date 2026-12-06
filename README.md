@@ -41,3 +41,7 @@ docs/         design documents
 | Analyze | `flutter analyze` |
 | Test | `flutter test` |
 | Release APK | `flutter build apk --release` |
+
+## Release build
+
+`flutter build apk --release` writes `build/app/outputs/flutter-apk/app-release.apk`. It is signed with the debug key, which is fine for coursework but not for the Play Store.
