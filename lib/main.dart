@@ -13,6 +13,9 @@ Future<void> main() async {
   // Firebase.initializeApp() is added in stage 2C, after `flutterfire configure`.
   runApp(
     ProviderScope(
+      // Riverpod 3 retries failed providers automatically; that would break
+      // Open Trivia DB's limit of 1 request per 5 seconds, so turn it off.
+      retry: (_, _) => null,
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const QuizRushApp(),
     ),
