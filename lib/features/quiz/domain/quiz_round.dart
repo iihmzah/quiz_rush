@@ -54,17 +54,16 @@ class QuizRound {
     int? streak,
     int? bestStreak,
     int? correctCount,
-  }) =>
-      QuizRound._(
-        category: category,
-        difficulty: difficulty,
-        questions: questions,
-        currentIndex: currentIndex ?? this.currentIndex,
-        score: score ?? this.score,
-        streak: streak ?? this.streak,
-        bestStreak: bestStreak ?? this.bestStreak,
-        correctCount: correctCount ?? this.correctCount,
-      );
+  }) => QuizRound._(
+    category: category,
+    difficulty: difficulty,
+    questions: questions,
+    currentIndex: currentIndex ?? this.currentIndex,
+    score: score ?? this.score,
+    streak: streak ?? this.streak,
+    bestStreak: bestStreak ?? this.bestStreak,
+    correctCount: correctCount ?? this.correctCount,
+  );
 
   /// Scores an answer without moving on; call [advance] afterwards.
   /// `answer == null` means the timer ran out (counts as wrong).

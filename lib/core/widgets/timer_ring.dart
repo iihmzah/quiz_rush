@@ -67,8 +67,8 @@ class _TimerRingState extends State<TimerRing>
     final color = left <= 5
         ? scheme.wrong
         : left <= 10
-            ? scheme.streak
-            : scheme.correct;
+        ? scheme.streak
+        : scheme.correct;
 
     return Semantics(
       label: '$left seconds left',
@@ -89,9 +89,7 @@ class _TimerRingState extends State<TimerRing>
           child: Center(
             child: Text(
               '$left',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
+              style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(color: scheme.onSurface),
             ),
           ),

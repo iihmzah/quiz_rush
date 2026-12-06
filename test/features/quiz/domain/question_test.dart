@@ -3,13 +3,13 @@ import 'package:quiz_rush/features/quiz/domain/difficulty.dart';
 import 'package:quiz_rush/features/quiz/domain/question.dart';
 
 Question make() => Question(
-      text: 'Q?',
-      correctAnswer: 'A',
-      incorrectAnswers: ['B', 'C', 'D'],
-      answers: ['C', 'A', 'D', 'B'],
-      difficulty: Difficulty.easy,
-      categoryName: 'General',
-    );
+  text: 'Q?',
+  correctAnswer: 'A',
+  incorrectAnswers: ['B', 'C', 'D'],
+  answers: ['C', 'A', 'D', 'B'],
+  difficulty: Difficulty.easy,
+  categoryName: 'General',
+);
 
 void main() {
   test('isCorrect is true only for the correct answer', () {

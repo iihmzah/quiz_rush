@@ -38,7 +38,8 @@ class _AnswerButtonState extends State<AnswerButton>
   @override
   void didUpdateWidget(AnswerButton old) {
     super.didUpdateWidget(old);
-    final becameWrong = widget.state == AnswerVisualState.wrong &&
+    final becameWrong =
+        widget.state == AnswerVisualState.wrong &&
         old.state != AnswerVisualState.wrong;
     // Reduced motion: colours still change, but no shake.
     if (becameWrong && !MediaQuery.disableAnimationsOf(context)) {
@@ -53,10 +54,10 @@ class _AnswerButtonState extends State<AnswerButton>
   }
 
   String get _suffix => switch (widget.state) {
-        AnswerVisualState.correct => ', correct',
-        AnswerVisualState.wrong => ', wrong',
-        _ => '',
-      };
+    AnswerVisualState.correct => ', correct',
+    AnswerVisualState.wrong => ', wrong',
+    _ => '',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +78,8 @@ class _AnswerButtonState extends State<AnswerButton>
     return Semantics(
       button: true,
       excludeSemantics: true,
-      label: 'Answer ${widget.index} of ${widget.total}: '
+      label:
+          'Answer ${widget.index} of ${widget.total}: '
           '${widget.text}$_suffix',
       onTap: tappable ? widget.onTap : null,
       child: AnimatedBuilder(

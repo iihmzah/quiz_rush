@@ -60,11 +60,16 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<Result<UserProfile>> registerWithEmail(
-      String email, String password, String displayName) async {
+    String email,
+    String password,
+    String displayName,
+  ) async {
     final User user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
-          email: email, password: password);
+        email: email,
+        password: password,
+      );
       final created = credential.user;
       if (created == null) return Err(authErrorMessage(''));
       user = created;
@@ -84,12 +89,14 @@ class FirebaseAuthRepository implements AuthRepository {
     } on FirebaseException {
       // Ignored on purpose; see comment above.
     }
-    return Ok(UserProfile(
-      uid: user.uid,
-      displayName: displayName,
-      email: user.email ?? email,
-      isAnonymous: false,
-    ));
+    return Ok(
+      UserProfile(
+        uid: user.uid,
+        displayName: displayName,
+        email: user.email ?? email,
+        isAnonymous: false,
+      ),
+    );
   }
 
   @override

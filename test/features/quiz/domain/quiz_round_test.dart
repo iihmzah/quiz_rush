@@ -5,19 +5,19 @@ import 'package:quiz_rush/features/quiz/domain/question.dart';
 import 'package:quiz_rush/features/quiz/domain/quiz_round.dart';
 
 Question q(int i) => Question(
-      text: 'Q$i?',
-      correctAnswer: 'A',
-      incorrectAnswers: ['B', 'C', 'D'],
-      answers: ['B', 'A', 'C', 'D'],
-      difficulty: Difficulty.easy,
-      categoryName: 'General',
-    );
+  text: 'Q$i?',
+  correctAnswer: 'A',
+  incorrectAnswers: ['B', 'C', 'D'],
+  answers: ['B', 'A', 'C', 'D'],
+  difficulty: Difficulty.easy,
+  categoryName: 'General',
+);
 
 QuizRound startRound(int n) => QuizRound.start(
-      category: const Category(9, 'General'),
-      difficulty: Difficulty.easy,
-      questions: List.generate(n, q),
-    );
+  category: const Category(9, 'General'),
+  difficulty: Difficulty.easy,
+  questions: List.generate(n, q),
+);
 
 void main() {
   test('start begins with zeroed counters', () {

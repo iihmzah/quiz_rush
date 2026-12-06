@@ -11,8 +11,8 @@ class Question {
     required List<String> answers,
     required this.difficulty,
     required this.categoryName,
-  })  : incorrectAnswers = List.unmodifiable(incorrectAnswers),
-        answers = List.unmodifiable(answers);
+  }) : incorrectAnswers = List.unmodifiable(incorrectAnswers),
+       answers = List.unmodifiable(answers);
 
   final String text;
   final String correctAnswer;
@@ -35,13 +35,13 @@ class Question {
 
   @override
   int get hashCode => Object.hash(
-        text,
-        correctAnswer,
-        Object.hashAll(incorrectAnswers),
-        Object.hashAll(answers),
-        difficulty,
-        categoryName,
-      );
+    text,
+    correctAnswer,
+    Object.hashAll(incorrectAnswers),
+    Object.hashAll(answers),
+    difficulty,
+    categoryName,
+  );
 }
 
 bool _listEquals(List<String> a, List<String> b) {
