@@ -28,9 +28,11 @@ class FirebaseAuthRepository implements AuthRepository {
     );
   }
 
+  // userChanges (not Firebase's authStateChanges) also fires when the
+  // profile changes, so Home shows the display name set right after sign-up.
   @override
   Stream<UserProfile?> authStateChanges() =>
-      _auth.authStateChanges().map(_toProfile);
+      _auth.userChanges().map(_toProfile);
 
   @override
   UserProfile? get currentUser => _toProfile(_auth.currentUser);
