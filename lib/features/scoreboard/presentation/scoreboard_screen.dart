@@ -137,7 +137,7 @@ class _ScoreRow extends StatelessWidget {
       ),
     );
 
-    // Staggered fade + slide-in; the delay grows with rank but is capped.
+    // Staggered fade + slide-in; each row's duration grows with its rank (capped).
     final animate = !MediaQuery.disableAnimationsOf(context);
     final ms = 300 + 40 * (rank - 1).clamp(0, 10);
     return TweenAnimationBuilder<double>(

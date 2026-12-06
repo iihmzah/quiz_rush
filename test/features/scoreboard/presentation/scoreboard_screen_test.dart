@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quiz_rush/app/providers.dart';
@@ -6,6 +8,8 @@ import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
 import 'package:quiz_rush/features/categories/domain/category.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
 import 'package:quiz_rush/features/quiz/domain/difficulty.dart';
+import 'package:quiz_rush/core/errors/result.dart';
+import 'package:quiz_rush/features/scoreboard/data/scoreboard_repository.dart';
 import 'package:quiz_rush/features/scoreboard/data/in_memory_scoreboard_repository.dart';
 import 'package:quiz_rush/features/scoreboard/domain/score_entry.dart';
 import 'package:quiz_rush/features/scoreboard/presentation/scoreboard_screen.dart';
@@ -37,9 +41,11 @@ const _categories = [Category(9, 'General Knowledge'), Category(17, 'Science')];
 Future<Widget> _app({
   bool withScores = true,
   bool categoriesFail = false,
+  Completer<List<Category>>? categoriesCompleter,
+  ScoreboardRepository? repo,
 }) async {
-  final scoreboard = InMemoryScoreboardRepository();
-  if (withScores) {
+  final scoreboard = repo ?? InMemoryScoreboardRepository();
+  if (withScores && scoreboard is InMemoryScoreboardRepository) {
     // Submitted out of order on purpose: the screen must show highest first.
     await scoreboard.submit(
       _entry('a', 'u-ana', 'Ana', 100, 9, 'General Knowledge'),
@@ -58,11 +64,37 @@ Future<Widget> _app({
       scoreboardRepositoryProvider.overrideWithValue(scoreboard),
       authRepositoryProvider.overrideWithValue(auth),
       categoriesProvider.overrideWith(
-        (ref) async =>
-            categoriesFail ? throw UserFacingException('offline') : _categories,
+        (ref) async => categoriesCompleter != null
+            ? categoriesCompleter.future
+            : categoriesFail
+            ? throw UserFacingException('offline')
+            : _categories,
       ),
     ],
   );
+}
+
+/// Fails on the first load (Err, or a thrown error when [firstError] is null);
+/// later loads succeed, so tapping Retry shows data.
+class _FlakyRepository implements ScoreboardRepository {
+  _FlakyRepository(this.firstError);
+  final Err<List<ScoreEntry>>? firstError;
+  int _calls = 0;
+
+  @override
+  Future<Result<void>> submit(ScoreEntry entry) async => const Ok(null);
+
+  @override
+  Stream<Result<List<ScoreEntry>>> topScores({int? categoryId}) {
+    _calls++;
+    if (_calls == 1) {
+      final err = firstError;
+      return err != null
+          ? Stream.value(err)
+          : Stream.error(StateError('internal detail'));
+    }
+    return Stream.value(Ok([_entry('b', 'u-me', 'Me', 300, 17, 'Science')]));
+  }
 }
 
 double _y(WidgetTester t, String text) =>
@@ -105,7 +137,7 @@ void main() {
     await tester.tap(find.text('Science').last);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Me'), findsWidgets);
+    expect(find.text('Me (you)'), findsOneWidget);
     expect(find.text('Sam'), findsOneWidget);
     expect(find.text('Leo'), findsNothing);
     expect(find.text('Ana'), findsNothing);
@@ -132,8 +164,56 @@ void main() {
     await tester.pumpWidget(await _app(categoriesFail: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('All categories'), findsOneWidget);
     expect(find.text('Me (you)'), findsOneWidget);
+    await tester.tap(find.text('All categories'));
+    await tester.pumpAndSettle();
+    // Closed button + open menu item both show it; nothing else is offered.
+    expect(find.text('All categories'), findsNWidgets(2));
+    // The button also keeps a copy of the selected item, hence 2 (not 1).
+    expect(find.byType(DropdownMenuItem<int?>), findsNWidgets(2));
+    expect(find.text('Science'), findsNothing);
+  });
+
+  testWidgets('dropdown offers only "All categories" while loading', (
+    tester,
+  ) async {
+    final never = Completer<List<Category>>();
+    await tester.pumpWidget(await _app(categoriesCompleter: never));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Me (you)'), findsOneWidget);
+    await tester.tap(find.text('All categories'));
+    await tester.pumpAndSettle();
+    // The button also keeps a copy of the selected item, hence 2 (not 1).
+    expect(find.byType(DropdownMenuItem<int?>), findsNWidgets(2));
+    expect(find.text('Science'), findsNothing);
+  });
+
+  testWidgets('shows the repository error message, Retry loads data', (
+    tester,
+  ) async {
+    final repo = _FlakyRepository(Err('Boom message'));
+    await tester.pumpWidget(await _app(repo: repo));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Boom message'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Boom message'), findsNothing);
+    expect(find.text('Me (you)'), findsOneWidget);
+  });
+
+  testWidgets('unexpected errors show the generic message', (tester) async {
+    final repo = _FlakyRepository(null);
+    await tester.pumpWidget(await _app(repo: repo));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('StateError'), findsNothing);
   });
 
   testWidgets('reduced motion shows rows immediately', (tester) async {
