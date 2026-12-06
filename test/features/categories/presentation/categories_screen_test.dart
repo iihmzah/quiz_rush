@@ -119,13 +119,17 @@ void main() {
     await tester.tap(find.text('Hard'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Science: Nature'));
-    await tester.pumpAndSettle();
+    // Fixed pumps: the quiz timer ring animates for 15 s, so pumpAndSettle
+    // would play the whole round.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(Scaffold).last),
     );
     // Quiz route is open AND start() really ran with the picked values.
-    expect(find.widgetWithText(AppBar, 'Quiz'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, '1 / 10'), findsOneWidget);
     expect(container.read(quizControllerProvider), isA<QuizInProgress>());
     expect(questionUrls, hasLength(1));
     expect(questionUrls.single.queryParameters['category'], '17');
