@@ -86,7 +86,7 @@ The real Firebase classes are written and get switched on after the Firebase pro
 | Shake | A wrong button wiggles left-right for 400 ms | `AnimationController` + sine wave in `Transform.translate` | Gives physical feedback; only when it turns wrong | `lib/core/widgets/answer_button.dart` |
 | Progress bar | Bar grows smoothly per answered question | `TweenAnimationBuilder` | Easiest way to animate to a new number | `lib/features/quiz/presentation/quiz_screen.dart` |
 | Question slide | Old card leaves left, new one arrives from the right | `AnimatedSwitcher` with a new `ValueKey` per question | It animates when the key changes; feedback changes keep the key so buttons just recolour | `lib/features/quiz/presentation/quiz_screen.dart` |
-| Hero | App logo flies Login to Home; score chip flies Quiz to Results | `Hero` with the same tag (`app-logo`, `score-chip`) | Shows continuity between screens | `lib/core/widgets/app_logo.dart`, `score_chip.dart` |
+| Hero | The score chip flies from Quiz to Results. (`AppLogo` also has a Hero tag `app-logo`, but Login to Home does not animate because `AuthGate` swaps the screens inside one route.) | `Hero` with the same tag (`score-chip`) on both screens | Shows continuity between screens | `lib/core/widgets/score_chip.dart`, `lib/core/widgets/app_logo.dart` |
 | Score count-up | Number counts from 0 to the score in 1.2 s | `TweenAnimationBuilder<int>` | Rewarding, and cheap to build | `lib/features/results/presentation/results_screen.dart` |
 | Confetti | 60 falling pieces for 2 s, played once | `CustomPainter` repainting from an `AnimationController`; shown on a new best **or** accuracy of 70 % or more | Decorative, ignores taps, hidden from screen readers | `lib/features/results/presentation/widgets/confetti.dart` |
 | Scoreboard rows | Rows fade and slide up one after another | `TweenAnimationBuilder`, duration grows with rank | Staggered entrance looks lively | `lib/features/scoreboard/presentation/scoreboard_screen.dart` |
@@ -131,7 +131,7 @@ Rule of thumb I used: **implicit** animation (`AnimatedContainer`, `TweenAnimati
 - **How:** unit tests for models, scoring and API; controller tests; widget tests for each screen; one end-to-end test (`test/app_flow_test.dart`) plays a full round.
   Fakes replace the network (`MockClient`), auth, scoreboard and `SharedPreferences`. Time-based code is tested with `fakeAsync` (from the `fake_async` package) or `tester.pump(Duration)`,
   so 15 seconds pass instantly.
-- **Honest gaps:** `FirebaseAuthRepository`, `FirestoreScoreboardRepository` and `main.dart` are never loaded by a test, so their real coverage is 0 %. Firestore rules are checked by hand.
+- **Honest gaps:** `FirebaseAuthRepository`, `FirestoreScoreboardRepository` and `main.dart` are never loaded by a test, so their real coverage is 0 %. Firestore rules will be checked in the Firebase console once it is connected; not yet done.
 - **Open:** `docs/test_report.md`, `test/features/quiz/presentation/quiz_controller_test.dart`, `test/features/quiz/data/trivia_api_test.dart`.
 
 ### 12. Release build
@@ -182,10 +182,10 @@ So a player can start in one tap without making an account, but still gets a rea
 
 **10. Is Firebase working right now?**
 Not yet, and I say so openly. The code for it exists (`FirebaseAuthRepository`, `FirestoreScoreboardRepository`, `firestore.rules`) but needs my Google login and `flutterfire configure`. Until then the app uses in-memory fakes, so scores are local-only.
-The design makes the switch a two-line change in `lib/app/providers.dart`.
+The design makes the switch a small change (switch two providers in `lib/app/providers.dart` and add `Firebase.initializeApp` in `main.dart`).
 
 **11. How does the Hero animation work?**
-A `Hero` widget on two screens with the **same tag** makes Flutter fly the widget between them during navigation. I use tag `app-logo` (Login to Home) and `score-chip` (Quiz to Results). The tag must be unique on each screen.
+A `Hero` widget on two screens with the **same tag** makes Flutter fly the widget between them during navigation. The working flight is the score chip, tag `score-chip` (Quiz to Results). The logo also has a tag (`app-logo`), but Login to Home does not animate in the current `AuthGate`, which swaps the screens inside one route. I would fix that by navigating with a route instead. The tag must be unique on each screen.
 
 **12. Why `AnimatedSwitcher` for the question slide?**
 It animates automatically when its child changes. I give each `QuestionCard` a `ValueKey` of the question index, so a new question is seen as a new child and slides in from the right while the old one leaves. During feedback the key stays the same,
@@ -213,7 +213,7 @@ Firestore writes wait forever offline, so I stop waiting after 10 seconds.
 The project rule says every repository returns typed results with user-facing messages. A `sealed` `Result` forces the caller to handle both cases, and the message is already safe to show. The controllers still catch unexpected exceptions so nothing hangs.
 
 **19. How good is your test coverage and what is missing?**
-189 tests pass, line coverage is 98.6 % of the 45 files the tests load. Missing: the two Firebase classes and `main.dart` have no automated tests (real coverage 0 % there), and the Firestore rules are checked by hand. Nothing is tested against the real Open Trivia DB because it is
+189 tests pass, line coverage is 98.6 % of the 45 files the tests load. Missing: the two Firebase classes and `main.dart` have no automated tests (real coverage 0 % there), and the Firestore rules will be checked in the Firebase console once it is connected; not yet done. Nothing is tested against the real Open Trivia DB because it is
 rate limited and its content changes.
 
 **20. What would you improve?**

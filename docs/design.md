@@ -51,7 +51,7 @@ All screens are portrait phone layouts. `[ ... ]` is a button, `( ... )` is a ch
 ```
 +--------------------------------------+
 |                                      |
-|              ( LOGO )                |   Hero tag "logo"
+|              ( LOGO )                |   Hero tag "app-logo"
 |              QuizRush                |
 |     Fast trivia. Beat the clock.     |
 |                                      |
@@ -79,7 +79,7 @@ All screens are portrait phone layouts. `[ ... ]` is a button, `( ... )` is a ch
 
 ```
 +--------------------------------------+
-|  ( LOGO )  QuizRush        [Sign out]|   Hero tag "logo"
+|  ( LOGO )  QuizRush        [Sign out]|   Hero tag "app-logo"
 |                                      |
 |   Hi, Player-4F2A!                   |
 |                                      |
@@ -136,7 +136,7 @@ Loading state:                Error state:
 ```
 +--------------------------------------+
 |  <-   ( 3 / 10 )        ( 120 + FLAME)|   question counter, score chip
-|                                      |   flame shows from streak >= 3 (Hero tag "score")
+|                                      |   flame shows from streak >= 3 (Hero tag "score-chip")
 |            +-----------+             |
 |            |    .-.    |             |
 |            |   ( 12 )  |             |   timer ring with seconds left
@@ -172,7 +172,7 @@ Loading state:                Error state:
 |                                      |
 |          ( New best! )               |   badge, only for a new best score
 |                                      |
-|              1 240                   |   score, counts up from 0 (display 36 / w800)  Hero tag "score"
+|              1 240                   |   score, counts up from 0 (display 36 / w800)  Hero tag "score-chip"
 |              points                  |
 |                                      |
 |   +--------------+ +-------------+   |
@@ -262,8 +262,8 @@ Font: Roboto (the Flutter default, so no font files to add).
 | Answer colour + shake | Quiz | `AnimatedContainer` fades the chosen button to green/red and the correct one to green; a wrong choice also shakes sideways once |
 | Progress bar | Quiz | `TweenAnimationBuilder` slides the bar to the next step after each question |
 | Question slide | Quiz | `AnimatedSwitcher` slides the old question out and the next one in after the 1 s reveal |
-| Hero: logo | Login and Home | Same `Hero` tag "logo" so the logo flies between the screens |
-| Hero: score chip | Quiz to Results | Same `Hero` tag "score" so the score chip grows into the big score |
+| Hero: logo | Login and Home | Same `Hero` tag "app-logo". Not active in the built app: `AuthGate` swaps Login for Home inside one route, so no flight happens |
+| Hero: score chip | Quiz to Results | Same `Hero` tag "score-chip" so the score chip grows into the big score |
 | Score count-up | Results | `TweenAnimationBuilder<int>` counts from 0 to the final score |
 | Confetti | Results | Simple falling-pieces animation, played only on a new best or when accuracy is 70% or more |
 | Reduced-motion fallback | Everywhere | If `MediaQuery.disableAnimations` is true: no shake, no slide, no confetti, no count-up; changes happen instantly (colours still change, the 1 s reveal stays) |

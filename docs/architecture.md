@@ -37,8 +37,8 @@ flowchart TD
         OTDB["Open Trivia DB (internet)"]
         FB["Firebase Auth + Cloud Firestore"]
         PREFS["SharedPreferences (phone storage)"]
-        MEM["In-memory fakes (used until Firebase is connected)"]
     end
+    MEM["In-memory fakes (used until Firebase is connected)"]
 
     Screens --> QC
     Screens --> RC
@@ -143,7 +143,7 @@ sequenceDiagram
     R->>S: pointsFor(correct, secondsLeft, newStreak)
     S-->>R: points (10 + secondsLeft, x1.5 from 3rd in a row)
     R-->>C: new round (score, streak) + points
-    C->>C: cancel the countdown, state = QuizInProgress(feedback set)
+    C->>C: cancel the countdown (stays stopped during the 1 s reveal), state = QuizInProgress(feedback set)
     C-->>UI: new state
     UI-->>P: button turns green or red (shake if wrong), points line appears
     Note over C: Timer(1 s) = feedbackDuration
@@ -154,7 +154,7 @@ sequenceDiagram
     else more questions
         C-->>UI: QuizInProgress(next question, secondsLeft = 15)
         UI-->>P: next card slides in (AnimatedSwitcher)
-        C->>C: start a new 1 s countdown
+        C->>C: restart the 1 s countdown for the new question
     end
 ```
 

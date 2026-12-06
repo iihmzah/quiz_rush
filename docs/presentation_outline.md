@@ -22,7 +22,7 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 
 ## Slide 3. What the course asks for, and where it is
 
-- Animations: timer ring, shake, slide, Hero, confetti
+- Animations: timer ring, shake, slide, score-chip Hero, confetti
 - REST API: Open Trivia DB
 - State management: Riverpod
 - Tests: 189 tests, 98.6 % line coverage
@@ -69,7 +69,7 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 ## Slide 8. Animations
 
 - TimerRing (CustomPainter), answer colour fade + shake, progress bar
-- Question slide (AnimatedSwitcher), Hero logo and score chip
+- Question slide (AnimatedSwitcher), Hero score chip (Quiz to Results)
 - Score count-up, confetti, staggered scoreboard rows
 - Reduced-motion fallback everywhere
 
@@ -89,6 +89,7 @@ Put a screenshot on every slide that has a "Screenshot" line (see the list in th
 
 - 189 tests all passing, `flutter analyze` clean
 - Real bugs found by reviews and tests (`docs/bug_list.md`)
+- 98.6 % line coverage of the files the tests load
 - Not yet tested automatically: the two Firebase classes and `main.dart`
 - Next: connect Firebase, tighten rules, add more tests
 

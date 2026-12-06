@@ -167,7 +167,7 @@ note). Firebase rows are done in the Firebase step, after `flutterfire configure
 - The two Firebase repositories and `main.dart` have no automated tests (see
   section 5). Rows 2, 3, 4 and 11 of the checklist cover them in the Firebase step.
 - The Firestore security rules (`firestore.rules`) are not tested by code; they
-  are checked by hand in the Firebase console.
+  are to be checked by hand in the Firebase console once connected (not yet done).
 - Nothing is tested against the real Open Trivia DB (it is rate limited and
   the answers change); the real network is covered only by manual rows 5 and 12 to 15.
 - Open known limitations of the app are in [bug_list.md](bug_list.md).
