@@ -28,18 +28,63 @@ Questions come from the free [Open Trivia DB](https://opentdb.com/) web API.
 > The automated tests still use the in-memory fakes (`InMemoryAuthRepository`, `InMemoryScoreboardRepository`), so they
 > need no network. The manual check on a real device is still open (see `docs/test_report.md`, section 6).
 
-## Screenshots (to add)
+## Screenshots
 
-Put the images in `docs/screenshots/` and list them here:
+Taken on an Android phone with the app connected to Firebase.
 
-- [ ] Login
-- [ ] Home
-- [ ] Categories
-- [ ] Quiz (question with timer ring)
-- [ ] Quiz (answer feedback, green and red)
-- [ ] Results (with confetti)
-- [ ] Scoreboard
-- [ ] Dark mode
+### Login
+
+Play as a guest or sign in / create an account with email and password.
+
+<img src="docs/screenshots/01_login.jpeg" alt="Login screen" width="260">
+
+### Home
+
+Greeting with your player name, your best score, the Play and Scoreboard buttons, and Sign out (top right).
+
+<img src="docs/screenshots/02_home.jpeg" alt="Home screen" width="260">
+
+### Categories
+
+Choose Easy, Medium or Hard, then tap an Open Trivia DB category to start a round.
+
+<img src="docs/screenshots/03_categorie.jpeg" alt="Categories screen" width="260">
+
+### Quiz
+
+A question with the 15-second timer ring, the progress bar and the score chip.
+
+<img src="docs/screenshots/04_quiz.jpeg" alt="Quiz screen" width="260">
+
+### Correct answer
+
+The chosen answer turns green and the points for that question are shown for 1 second.
+
+<img src="docs/screenshots/05_correct_answer.jpeg" alt="Correct answer screen" width="260">
+
+### Wrong answer
+
+The wrong choice turns red (with a short shake) and the correct answer is shown in green.
+
+<img src="docs/screenshots/06_wrong_answer.jpeg" alt="Wrong answer screen" width="260">
+
+### Results
+
+Final score (counted up), accuracy and best streak, with Play again, Scoreboard and Home.
+
+<img src="docs/screenshots/07_results.jpeg" alt="Results screen" width="260">
+
+### Scoreboard
+
+Top scores from Firebase Firestore with medals for the top 3 and a category filter.
+
+<img src="docs/screenshots/08_scoreboard.jpeg" alt="Scoreboard screen" width="260">
+
+### Dark mode
+
+The app follows the phone's dark mode setting (Login screen shown).
+
+<img src="docs/screenshots/09_dark_mode.jpeg" alt="Dark mode screen" width="260">
 
 ## Setup
 
