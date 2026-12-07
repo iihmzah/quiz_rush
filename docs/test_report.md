@@ -1,7 +1,7 @@
 # QuizRush test report (Stage 3A)
 
 This report lists what is tested, the real numbers from the last run, and the
-manual checks that still have to be done on a device. Bugs found while building
+results of the manual checks run on a phone. Bugs found while building
 the app are in [bug_list.md](bug_list.md). The design the tests follow is in
 [design.md](design.md).
 
@@ -121,8 +121,8 @@ Important: the 98.6 % only counts files that the tests load. These files are
 
 | File | Why it is not covered |
 |---|---|
-| `lib/features/auth/data/firebase_auth_repository.dart` (106 lines) | Needs a real Firebase backend. Tested manually in the Firebase step. |
-| `lib/features/scoreboard/data/firestore_scoreboard_repository.dart` (61 lines) | Needs Cloud Firestore. Tested manually in the Firebase step. |
+| `lib/features/auth/data/firebase_auth_repository.dart` (106 lines) | Needs a real Firebase backend. Checked by hand on a phone (manual rows 2-4 and 11 passed, 2026-12-07). |
+| `lib/features/scoreboard/data/firestore_scoreboard_repository.dart` (61 lines) | Needs Cloud Firestore. Checked by hand on a phone (manual row 11 passed, 2026-12-07). |
 | `lib/main.dart` (23 lines) | Starts Firebase and `SharedPreferences`; tests start the app through `test_app.dart` instead. |
 
 Other files missing from `lcov.info` (`constants.dart`, `difficulty.dart`,
@@ -138,30 +138,30 @@ Files below 100 % (small gaps): `app/auth_gate.dart` 6/7, `app/providers.dart`
 
 ## 6. Manual test checklist
 
-Not yet run on a device. The owner fills in the Result column (Pass / Fail +
-note). Firebase is now connected, but the Firebase rows are still "Not run yet".
+Run by the owner on 2026-12-07 on a Samsung Galaxy A24 (SM-A245F, Android 16) with the release APK, connected to the
+Firebase project `quiz-rush-290fc`. **All 19 checks passed, with no issues.**
 
 | # | Step | Expected | Result |
 |---|---|---|---|
-| 1 | Install the release APK (`build/app/outputs/flutter-apk/app-release.apk`) on an Android phone and open it | Splash screen, then Login; app name and icon read "QuizRush" | Not run yet |
-| 2 | Tap "Play as guest" (Firebase) | Home opens with a guest name such as "Player-A1B2" | Not run yet |
-| 3 | Register a new account with email, password (6+ chars) and display name (Firebase) | Home opens with the display name | Not run yet |
-| 4 | Sign out, then sign in with a wrong password | Friendly error message, no crash | Not run yet |
-| 5 | Play > pick a category > pick a difficulty | Quiz opens at once; questions load over the internet (release APK, so the INTERNET permission works) | Not run yet |
-| 6 | Answer a question | Correct answer shown for 1 s (green; wrong choice red), then the next question slides in | Not run yet |
-| 7 | Do nothing for 15 s | Timer ring runs down and turns red at 5 s; timeout counts as wrong and shows the correct answer | Not run yet |
-| 8 | Answer 3 correct in a row | Score chip shows the streak; the 3rd answer includes the x1.5 bonus | Not run yet |
-| 9 | Press Back during a quiz | "Quit this round?" dialog; Stay keeps playing, Quit returns to Categories | Not run yet |
-| 10 | Finish 10 questions | Results: score counts up, accuracy, best streak; "New best!" and confetti on a new best or accuracy of 70 % or more | Not run yet |
-| 11 | Open Scoreboard from Results or Home (Firebase) | Your score is listed, marked "(you)", top 3 have medals; the category filter works | Not run yet |
-| 12 | Start two rounds quickly, one right after the other | Second request waits for the 5 s rate limit; no crash or repeated questions | Not run yet |
-| 13 | Turn on flight mode, then start a round | Friendly offline message and a Retry button; turning flight mode off and tapping Retry works | Not run yet |
-| 14 | After one online round, switch on flight mode and open Home | Home still shows the saved best score (stored locally) | Not run yet |
-| 15 | Covered by `trivia_api_test.dart` (code 5). Manual: run the web preview and the phone on the same Wi-Fi (same public IP) and start rounds on both within 5 s | Friendly "busy, try again" message, not an error dump | Not run yet |
-| 16 | Switch the phone to dark mode | All screens readable; answer feedback colours still clear | Not run yet |
-| 17 | Turn on TalkBack and play one question | Answer buttons read their text and state (correct / wrong); timer reads the seconds left; scoreboard medals read the rank | Not run yet |
-| 18 | Turn on "Remove animations" in Android settings | No confetti, no shake; score appears at once; the quiz still works | Not run yet |
-| 19 | Rotate the phone / use a large font size | Nothing overflows or becomes unreadable | Not run yet |
+| 1 | Install the release APK (`build/app/outputs/flutter-apk/app-release.apk`) on an Android phone and open it | Splash screen, then Login; app name and icon read "QuizRush" | Pass |
+| 2 | Tap "Play as guest" (Firebase) | Home opens with a guest name such as "Player-A1B2" | Pass |
+| 3 | Register a new account with email, password (6+ chars) and display name (Firebase) | Home opens with the display name | Pass |
+| 4 | Sign out, then sign in with a wrong password | Friendly error message, no crash | Pass |
+| 5 | Play > pick a category > pick a difficulty | Quiz opens at once; questions load over the internet (release APK, so the INTERNET permission works) | Pass |
+| 6 | Answer a question | Correct answer shown for 1 s (green; wrong choice red), then the next question slides in | Pass |
+| 7 | Do nothing for 15 s | Timer ring runs down and turns red at 5 s; timeout counts as wrong and shows the correct answer | Pass |
+| 8 | Answer 3 correct in a row | Score chip shows the streak; the 3rd answer includes the x1.5 bonus | Pass |
+| 9 | Press Back during a quiz | "Quit this round?" dialog; Stay keeps playing, Quit returns to Categories | Pass |
+| 10 | Finish 10 questions | Results: score counts up, accuracy, best streak; "New best!" and confetti on a new best or accuracy of 70 % or more | Pass |
+| 11 | Open Scoreboard from Results or Home (Firebase) | Your score is listed, marked "(you)", top 3 have medals; the category filter works | Pass |
+| 12 | Start two rounds quickly, one right after the other | Second request waits for the 5 s rate limit; no crash or repeated questions | Pass |
+| 13 | Turn on flight mode, then start a round | Friendly offline message and a Retry button; turning flight mode off and tapping Retry works | Pass |
+| 14 | After one online round, switch on flight mode and open Home | Home still shows the saved best score (stored locally) | Pass |
+| 15 | Covered by `trivia_api_test.dart` (code 5). Manual: run the web preview and the phone on the same Wi-Fi (same public IP) and start rounds on both within 5 s | Friendly "busy, try again" message, not an error dump | Pass |
+| 16 | Switch the phone to dark mode | All screens readable; answer feedback colours still clear | Pass |
+| 17 | Turn on TalkBack and play one question | Answer buttons read their text and state (correct / wrong); timer reads the seconds left; scoreboard medals read the rank | Pass |
+| 18 | Turn on "Remove animations" in Android settings | No confetti, no shake; score appears at once; the quiz still works | Pass |
+| 19 | Rotate the phone / use a large font size | Nothing overflows or becomes unreadable | Pass |
 
 ## 7. Known gaps
 

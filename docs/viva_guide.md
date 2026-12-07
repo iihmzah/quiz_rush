@@ -4,7 +4,7 @@ How to use this page: Part A explains every area of the project in plain words (
 Part B has 20 questions an examiner is likely to ask, with short answers you can say out loud.
 Every file named here exists; open it on screen while you talk.
 
-Honest status to say first if asked: the app is complete and tested and is connected to Firebase (project `quiz-rush-290fc`). The manual check on a real phone is not done yet, and the Firebase classes have no automated tests (LIM-14).
+Honest status to say first if asked: the app is complete and tested and is connected to Firebase (project `quiz-rush-290fc`). All 19 manual checks passed on a real phone (Samsung Galaxy A24, SM-A245F, Android 16, on 2026-12-07), but the Firebase classes have no automated tests (LIM-14).
 
 ---
 
@@ -178,7 +178,7 @@ Signed-in users can read `scores`. They can create a score only if the document'
 So a player can start in one tap without making an account, but still gets a real `uid` that the rules can check. Later they can use email sign-in. Guests get a generated name like `Player-A1B2`.
 
 **10. Is Firebase working right now?**
-It is connected: `Firebase.initializeApp` runs in `main.dart` with the generated `firebase_options.dart`, and the providers in `lib/app/providers.dart` return `FirebaseAuthRepository` and `FirestoreScoreboardRepository`. Because the screens only know the abstract repository interfaces, switching was a small change. The automated tests still use the in-memory fakes (they override the two providers), so they run without internet and are fast. The honest gap: the Firebase classes themselves have no automated tests (LIM-14), and I have not yet run the manual checklist on a phone.
+It is connected: `Firebase.initializeApp` runs in `main.dart` with the generated `firebase_options.dart`, and the providers in `lib/app/providers.dart` return `FirebaseAuthRepository` and `FirestoreScoreboardRepository`. Because the screens only know the abstract repository interfaces, switching was a small change. The automated tests still use the in-memory fakes (they override the two providers), so they run without internet and are fast. The honest gap: the Firebase classes themselves have no automated tests (LIM-14), but I checked them by hand: all 19 manual checks passed on a Samsung Galaxy A24 (SM-A245F, Android 16) on 2026-12-07.
 
 **11. How does the Hero animation work?**
 A `Hero` widget on two screens with the **same tag** makes Flutter fly the widget between them during navigation. There are two flights: the score chip, tag `score-chip` (Quiz to Results), and the logo, tag `app-logo` (Home to Categories, where the big logo shrinks into a small one). Login also shows the logo, but Login to Home does not fly because `AuthGate` swaps the screens inside one route, not with navigation. The tag must be unique on each screen.

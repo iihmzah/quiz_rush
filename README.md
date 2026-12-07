@@ -26,7 +26,7 @@ Questions come from the free [Open Trivia DB](https://opentdb.com/) web API.
 > `lib/firebase_options.dart` and `android/app/google-services.json` hold Firebase client identifiers, which are meant to ship
 > inside the app; they are not secrets, because access is controlled by `firestore.rules` and Firebase Auth.
 > The automated tests still use the in-memory fakes (`InMemoryAuthRepository`, `InMemoryScoreboardRepository`), so they
-> need no network. The manual check on a real device is still open (see `docs/test_report.md`, section 6).
+> need no network. All 19 manual checks passed on a Samsung Galaxy A24 (SM-A245F, Android 16) with the release APK on 2026-12-07 (see `docs/test_report.md`, section 6).
 
 ## Screenshots
 
