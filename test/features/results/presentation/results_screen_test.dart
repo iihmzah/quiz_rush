@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quiz_rush/app/providers.dart';
+import 'package:quiz_rush/core/widgets/error_retry_view.dart';
 import 'package:quiz_rush/core/widgets/score_chip.dart';
+import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
 import 'package:quiz_rush/features/categories/domain/category.dart';
 import 'package:quiz_rush/features/quiz/domain/difficulty.dart';
 import 'package:quiz_rush/features/quiz/domain/question.dart';
@@ -10,6 +13,7 @@ import 'package:quiz_rush/features/quiz/presentation/quiz_state.dart';
 import 'package:quiz_rush/features/results/presentation/results_controller.dart';
 import 'package:quiz_rush/features/results/presentation/results_screen.dart';
 import 'package:quiz_rush/features/results/presentation/widgets/confetti.dart';
+import 'package:quiz_rush/features/scoreboard/data/in_memory_scoreboard_repository.dart';
 
 import '../../../helpers/test_app.dart';
 
@@ -64,6 +68,11 @@ Future<Widget> _app(QuizRound round, SaveStatus status) => testApp(
   overrides: [
     quizControllerProvider.overrideWith(() => _FinishedQuiz(round)),
     resultsControllerProvider.overrideWith(() => _FakeResults(status)),
+    // The Scoreboard button opens a screen that reads both repositories.
+    authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+    scoreboardRepositoryProvider.overrideWithValue(
+      InMemoryScoreboardRepository(),
+    ),
   ],
 );
 
@@ -157,5 +166,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Scoreboard'), findsOneWidget);
+    expect(find.byType(ErrorRetryView), findsNothing);
+    expect(find.text('No scores yet — be the first!'), findsOneWidget);
   });
 }

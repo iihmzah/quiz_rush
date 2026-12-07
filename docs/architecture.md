@@ -57,8 +57,8 @@ flowchart TD
     CA --> OTDB
     STS --> PREFS
     BS --> PREFS
-    AR -.->|"final step"| FB
-    SR -.->|"final step"| FB
+    AR --> FB
+    SR --> FB
     AR --> MEM
     SR --> MEM
 ```

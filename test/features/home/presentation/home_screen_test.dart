@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quiz_rush/app/providers.dart';
 import 'package:quiz_rush/core/widgets/app_logo.dart';
+import 'package:quiz_rush/core/widgets/error_retry_view.dart';
 import 'package:quiz_rush/features/auth/data/in_memory_auth_repository.dart';
 import 'package:quiz_rush/features/categories/presentation/categories_providers.dart';
+import 'package:quiz_rush/features/scoreboard/data/in_memory_scoreboard_repository.dart';
 
 import '../../../helpers/test_app.dart';
 
@@ -14,6 +16,10 @@ Future<Widget> _signedInApp([Map<String, Object> prefs = const {}]) async {
     prefsValues: prefs,
     overrides: [
       authRepositoryProvider.overrideWithValue(repo),
+      // Default is Firestore; the Scoreboard button needs a fake.
+      scoreboardRepositoryProvider.overrideWithValue(
+        InMemoryScoreboardRepository(),
+      ),
       // Keep the Play test off the network.
       categoriesProvider.overrideWith((ref) async => []),
     ],
@@ -55,6 +61,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Scoreboard'), findsOneWidget);
+    // The normal empty state, not the error view.
+    expect(find.byType(ErrorRetryView), findsNothing);
+    expect(find.text('No scores yet — be the first!'), findsOneWidget);
   });
 
   testWidgets('Play button opens categories', (tester) async {
