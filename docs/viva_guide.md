@@ -128,7 +128,7 @@ Rule of thumb I used: **implicit** animation (`AnimatedContainer`, `TweenAnimati
 - **How:** unit tests for models, scoring and API; controller tests; widget tests for each screen; one end-to-end test (`test/app_flow_test.dart`) plays a full round.
   Fakes replace the network (`MockClient`), auth, scoreboard and `SharedPreferences`. Time-based code is tested with `fakeAsync` (from the `fake_async` package) or `tester.pump(Duration)`,
   so 15 seconds pass instantly.
-- **Honest gaps:** `FirebaseAuthRepository`, `FirestoreScoreboardRepository` and `main.dart` are never loaded by a test, so their real coverage is 0 %. Firestore rules will be checked in the Firebase console once it is connected; not yet done.
+- **Honest gaps:** `FirebaseAuthRepository`, `FirestoreScoreboardRepository` and `main.dart` are never loaded by a test, so their real coverage is 0 %. Firestore rules are deployed (2026-12-07) and compiled without errors, but no automated rules test exists yet; check them by hand in the Firebase console Rules Playground.
 - **Open:** `docs/test_report.md`, `test/features/quiz/presentation/quiz_controller_test.dart`, `test/features/quiz/data/trivia_api_test.dart`.
 
 ### 12. Release build
@@ -209,7 +209,7 @@ Firestore writes wait forever offline, so I stop waiting after 10 seconds.
 The project rule says every repository returns typed results with user-facing messages. A `sealed` `Result` forces the caller to handle both cases, and the message is already safe to show. The controllers still catch unexpected exceptions so nothing hangs.
 
 **19. How good is your test coverage and what is missing?**
-194 tests pass, line coverage is 98.6 % of the 45 files the tests load. Missing: the two Firebase classes and `main.dart` have no automated tests (real coverage 0 % there), and the Firestore rules will be checked in the Firebase console once it is connected; not yet done. Nothing is tested against the real Open Trivia DB because it is
+194 tests pass, line coverage is 98.6 % of the 45 files the tests load. Missing: the two Firebase classes and `main.dart` have no automated tests (real coverage 0 % there), and the Firestore rules are deployed (2026-12-07) and compiled without errors, but no automated rules test exists yet; check them by hand in the Firebase console Rules Playground. Nothing is tested against the real Open Trivia DB because it is
 rate limited and its content changes.
 
 **20. What would you improve?**

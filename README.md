@@ -51,7 +51,7 @@ Put the images in `docs/screenshots/` and list them here:
 ### Firebase setup (done for this project)
 
 These steps needed the owner's Google account. They are listed so you can repeat them with your own Firebase project.
-Steps 1-7 were done for `quiz-rush-290fc`. Step 8 is run with this command (deploying is a separate action):
+All 8 steps are done for `quiz-rush-290fc`; the rules and index were deployed on 2026-12-07. Re-run step 8 after changing `firestore.rules` or `firestore.indexes.json`.
 
 1. Install the Firebase CLI (needs Node.js): `npm install -g firebase-tools`
 2. Log in: `firebase login`
